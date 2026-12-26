@@ -104,80 +104,90 @@ export function PricingSection() {
           </div>
         </div>
 
-        {/* 3 cards com moldura animada, entrada em cascata e RollingPrice */}
+        {/* 3 cards: moldura dourada animada reservada apenas ao plano destaque (Performance) */}
         <div className="mt-12 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
           {PLANS.map((plan, idx) => {
             const currentPrice = yearly ? plan.annualPrice : plan.monthlyPrice;
             const billingLabel = yearly ? "Anual" : "Mensal";
             const isFeatured = Boolean(plan.featured);
 
+            const cardBody = (
+              <div className="flex h-full flex-col justify-between p-6 sm:p-7">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide text-[#F1F3F6]">
+                      {plan.name}
+                    </h3>
+                    {plan.badge && (
+                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#7D6633] bg-[#231E12] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#D8B768]">
+                        <Flame className="h-3 w-3" />
+                        {plan.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-2 text-sm leading-relaxed text-[#B6BCC7]">{plan.tagline}</p>
+
+                  <div className="mt-6 flex items-baseline gap-1.5 border-b border-[#282E3A] pb-6">
+                    <span className="font-mono text-sm font-semibold text-[#8C94A2]">R$</span>
+                    <RollingPrice value={currentPrice} />
+                    <span className="text-sm text-[#8C94A2]">/mês</span>
+                  </div>
+
+                  <ul className="mt-6 space-y-3">
+                    {plan.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2.5 text-sm text-[#B6BCC7]">
+                        <span
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                            isFeatured
+                              ? "bg-[#D8B768]/15 text-[#D8B768]"
+                              : "bg-[#6B95D6]/15 text-[#6B95D6]"
+                          }`}
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                        </span>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-8">
+                  <LinkButton
+                    href={whatsappLink(
+                      `${plan.whatsappMessage} (Modalidade: ${billingLabel} — R$ ${currentPrice}/mês)`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant={isFeatured ? "primary" : "cobalt"}
+                    size="lg"
+                    className="w-full"
+                  >
+                    <span>{plan.ctaLabel}</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                  </LinkButton>
+                </div>
+              </div>
+            );
+
             return (
               <motion.div
                 key={plan.id}
-                initial={{ opacity: 0, y: 26 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.5, delay: idx * 0.09, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
                 className="h-full"
               >
-                <AnimatedFrameCard featured={isFeatured} className="h-full">
-                  <div className="flex h-full flex-col justify-between p-6 sm:p-7">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide text-[#F1F3F6]">
-                          {plan.name}
-                        </h3>
-                        {plan.badge && (
-                          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#7D6633] bg-[#231E12] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#D8B768]">
-                            <Flame className="h-3 w-3" />
-                            {plan.badge}
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="mt-2 text-sm leading-relaxed text-[#B6BCC7]">{plan.tagline}</p>
-
-                      <div className="mt-6 flex items-baseline gap-1.5 border-b border-[#282E3A] pb-6">
-                        <span className="font-mono text-sm font-semibold text-[#8C94A2]">R$</span>
-                        <RollingPrice value={currentPrice} />
-                        <span className="text-sm text-[#8C94A2]">/mês</span>
-                      </div>
-
-                      <ul className="mt-6 space-y-3">
-                        {plan.features.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2.5 text-sm text-[#B6BCC7]">
-                            <span
-                              className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                                isFeatured
-                                  ? "bg-[#D8B768]/15 text-[#D8B768]"
-                                  : "bg-[#6B95D6]/15 text-[#6B95D6]"
-                              }`}
-                            >
-                              <Check className="h-3.5 w-3.5" />
-                            </span>
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="mt-8">
-                      <LinkButton
-                        href={whatsappLink(
-                          `${plan.whatsappMessage} (Modalidade: ${billingLabel} — R$ ${currentPrice}/mês)`
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        variant={isFeatured ? "primary" : "cobalt"}
-                        size="lg"
-                        className="w-full"
-                      >
-                        <span>{plan.ctaLabel}</span>
-                        <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-                      </LinkButton>
-                    </div>
+                {isFeatured ? (
+                  <AnimatedFrameCard featured className="h-full">
+                    {cardBody}
+                  </AnimatedFrameCard>
+                ) : (
+                  <div className="h-full rounded-3xl border border-[#282E3A] bg-[#161920] transition-colors duration-200 hover:border-[#3C4454] shadow-[0_18px_48px_-24px_rgba(0,0,0,0.85)]">
+                    {cardBody}
                   </div>
-                </AnimatedFrameCard>
+                )}
               </motion.div>
             );
           })}

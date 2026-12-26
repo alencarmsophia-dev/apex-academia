@@ -11,31 +11,17 @@ import {
   MessageCircle,
   Sparkles,
 } from "lucide-react";
-import { SiteHeader, type NavItem } from "./components/ui/TubelightNavbar";
+import { SiteHeader } from "./components/ui/TubelightNavbar";
 import ReadingMorphCard from "./components/ui/ReadingMorphCard";
 import { CopiedIcon, SendIcon, SuccessIcon } from "./components/ui/AnimatedStateIcons";
 import { ContainerScroll } from "./components/ui/ContainerScroll";
-import { ScrollKineticBanner } from "./components/ui/ScrollKineticBanner";
+import { ExperienceShowcase } from "./components/ui/ExperienceShowcase";
 import { PricingSection } from "./components/ui/PricingSection";
+import { ClosingParallax } from "./components/ui/ClosingParallax";
 import { VerticalCutReveal } from "./components/ui/VerticalCutReveal";
-import { AnimatedFrameCard } from "./components/ui/AnimatedFrameCard";
 import { ApexLogo } from "./components/ui/ApexLogo";
 import { Button, LinkButton } from "./components/ui/Button";
-import {
-  APEX_CONTACT,
-  HOURS,
-  MODALITIES,
-  STRUCTURE_PILLARS,
-  whatsappLink,
-} from "./data/apexData";
-
-const NAV_ITEMS: NavItem[] = [
-  { name: "Início", url: "#inicio", sectionId: "inicio", number: "01", hint: "Apresentação & aula grátis" },
-  { name: "Arena 3D", url: "#arena", sectionId: "arena", number: "02", hint: "Tour pela estrutura real" },
-  { name: "Treinos", url: "#modalidades", sectionId: "modalidades", number: "03", hint: "Força, HIIT e Cardio Pro" },
-  { name: "Planos", url: "#planos", sectionId: "planos", number: "04", hint: "Mensal e anual transparente" },
-  { name: "Mapa", url: "#localizacao", sectionId: "localizacao", number: "05", hint: "Av. Bernardo Sayão, 1420" },
-];
+import { APEX_CONTACT, HOURS, MODALITIES, whatsappLink } from "./data/apexData";
 
 const HERO_WHATSAPP = whatsappLink(
   "Olá! Quero agendar uma aula experimental gratuita na Apex Academia em Imperatriz."
@@ -46,7 +32,7 @@ export default function App() {
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [sendingWhatsapp, setSendingWhatsapp] = useState(false);
 
-  // Parallax multicamada estilo Osmo (#09) em Framer Motion — ativo no Desktop e no Android
+  // Parallax multicamada no Hero (Desktop e Android)
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
@@ -75,9 +61,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0F1115] text-[#F1F3F6]">
-      {/* Cabeçalho de SITE (Desktop Tubelight + Mobile Top Bar com Menu Cinético em Cascata) */}
+      {/* Cabeçalho Editorial com Logo Maior + Nome Centralizado & Menu Hierárquico Limpo */}
       <SiteHeader
-        items={NAV_ITEMS}
         whatsappUrl={HERO_WHATSAPP}
         phoneDisplay={APEX_CONTACT.phoneDisplay}
         addressShort={`${APEX_CONTACT.addressLine1} · ${APEX_CONTACT.addressLine2}`}
@@ -88,7 +73,7 @@ export default function App() {
         <section
           id="inicio"
           ref={heroRef}
-          className="relative flex min-h-[100svh] items-end overflow-hidden bg-[#0F1115] pt-24 pb-12 lg:items-center lg:pt-28 lg:pb-20"
+          className="relative flex min-h-[100svh] items-end overflow-hidden bg-[#0F1115] pt-24 pb-12 lg:items-center lg:pt-32 lg:pb-20"
         >
           {/* Camada 1 (Parallax): Fotografia dedicada por dispositivo (<picture> 9:16 mobile / 16:9 desktop) */}
           <motion.div
@@ -120,7 +105,7 @@ export default function App() {
               className="absolute inset-0 lg:hidden"
               style={{
                 background:
-                  "linear-gradient(180deg, rgba(15,17,21,0.42) 0%, rgba(15,17,21,0.18) 34%, rgba(15,17,21,0.88) 68%, rgba(15,17,21,0.98) 100%)",
+                  "linear-gradient(180deg, rgba(15,17,21,0.44) 0%, rgba(15,17,21,0.18) 34%, rgba(15,17,21,0.88) 68%, rgba(15,17,21,0.98) 100%)",
               }}
             />
           </motion.div>
@@ -134,7 +119,7 @@ export default function App() {
             APEX
           </motion.div>
 
-          {/* Camada 3 (Parallax): Luz ambiente cobalto + ouro */}
+          {/* Camada 3 (Parallax): Luz ambiente cobalto */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-20 right-0 h-[380px] w-[380px] rounded-full opacity-35 blur-3xl"
@@ -179,7 +164,7 @@ export default function App() {
                 Sayão — com acompanhamento técnico presente do primeiro ao último minuto.
               </motion.p>
 
-              {/* Botões estilosos, básicos e 100% PT-BR */}
+              {/* Botões estilosos, limpos e 100% PT-BR */}
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -238,13 +223,10 @@ export default function App() {
           </motion.div>
         </section>
 
-        {/* 2. FAIXA HORIZONTAL CINÉTICA LIGADA AO SCROLL (Move horizontalmente no Desktop e Android) */}
-        <ScrollKineticBanner />
-
-        {/* 3. BANNER 3D QUE SE MEXE NO SCROLL — Vault #14 ContainerScroll (#121B2B) */}
+        {/* 2. ARENA 3D COM INCLINAÇÃO NO SCROLL — Vault #14 ContainerScroll (#121B2B) */}
         <section
           id="arena"
-          className="scroll-mt-20 bg-[#121B2B] py-16 lg:scroll-mt-24 lg:py-24"
+          className="scroll-mt-20 border-t border-[#282E3A] bg-[#121B2B] py-16 lg:scroll-mt-24 lg:py-24"
         >
           <ContainerScroll
             titleComponent={
@@ -300,7 +282,7 @@ export default function App() {
           </ContainerScroll>
         </section>
 
-        {/* 4. MODALIDADES — Vault #25 Reading Morph Card + Fotos 4:5 Dedicadas (#161920) */}
+        {/* 3. MODALIDADES — Vault #25 Reading Morph Card + Fotos 4:5 Dedicadas (#161920) */}
         <section
           id="modalidades"
           className="scroll-mt-20 border-t border-[#282E3A] bg-[#161920] py-16 lg:scroll-mt-24 lg:py-24"
@@ -325,28 +307,26 @@ export default function App() {
               {MODALITIES.map((mod, idx) => (
                 <motion.div
                   key={mod.id}
-                  initial={{ opacity: 0, y: 28 }}
+                  initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.5, delay: idx * 0.09, ease: [0.16, 1, 0.3, 1] }}
                   className="flex min-w-0 flex-col items-center"
                 >
-                  <div className="w-full apex-animated-frame apex-animated-frame-subtle rounded-[24px] p-[1.5px]">
-                    <div className="relative z-10 rounded-[22.5px] overflow-hidden">
-                      <ReadingMorphCard
-                        title={mod.title}
-                        author={mod.subtitle}
-                        synopsis={mod.synopsis}
-                        stats={mod.stats}
-                        scenes={mod.scenes}
-                        resumeLabel={mod.ctaLabel}
-                        onResume={() => handleOpenModalityWhatsapp(mod.whatsappMessage)}
-                        width="100%"
-                        height="470px"
-                        fontHref={null}
-                        className="w-full"
-                      />
-                    </div>
+                  <div className="w-full overflow-hidden rounded-[24px] border border-[#282E3A] bg-[#0F1115] transition-colors duration-200 hover:border-[#3C4454] shadow-[0_20px_50px_-24px_rgba(0,0,0,0.9)]">
+                    <ReadingMorphCard
+                      title={mod.title}
+                      author={mod.subtitle}
+                      synopsis={mod.synopsis}
+                      stats={mod.stats}
+                      scenes={mod.scenes}
+                      resumeLabel={mod.ctaLabel}
+                      onResume={() => handleOpenModalityWhatsapp(mod.whatsappMessage)}
+                      width="100%"
+                      height="470px"
+                      fontHref={null}
+                      className="w-full"
+                    />
                   </div>
                   <span className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#8C94A2] lg:hidden">
                     <Sparkles className="h-3 w-3 text-[#D8B768]" />
@@ -358,63 +338,13 @@ export default function App() {
           </div>
         </section>
 
-        {/* 5. METODOLOGIA & DIFERENCIAIS — Entradas Horizontais Alternadas + Molduras Animadas (#121B2B) */}
-        <section
-          id="estrutura"
-          className="scroll-mt-20 border-t border-[#282E3A] bg-[#121B2B] py-16 lg:scroll-mt-24 lg:py-24 overflow-hidden"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A7B9DC]">
-                Diferenciais técnicos
-              </p>
-              <h2 className="mt-2 font-display text-[clamp(2rem,4vw,3.2rem)] font-extrabold uppercase leading-none text-[#F1F3F6]">
-                <VerticalCutReveal className="justify-center">
-                  O padrão que faz você não faltar
-                </VerticalCutReveal>
-              </h2>
-            </div>
+        {/* 4. EXPERIÊNCIA APEX — Vault #12 Expandable Tabs + #13 Family.co Editorial Showcase */}
+        <ExperienceShowcase />
 
-            <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              {STRUCTURE_PILLARS.map((pillar, idx) => {
-                const startX = idx === 0 ? -28 : idx === 2 ? 28 : 0;
-                const startY = idx === 1 ? 28 : 0;
-                return (
-                  <motion.div
-                    key={pillar.code}
-                    initial={{ opacity: 0, x: startX, y: startY }}
-                    whileInView={{ opacity: 1, x: 0, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                    className="h-full"
-                  >
-                    <AnimatedFrameCard className="h-full">
-                      <div className="flex h-full flex-col p-6 sm:p-7">
-                        <div className="flex items-center gap-3">
-                          <span className="inline-block h-[2px] w-7 bg-[#D8B768]" />
-                          <span className="font-mono text-xs font-bold text-[#D8B768]">
-                            {pillar.code}
-                          </span>
-                        </div>
-                        <h3 className="mt-4 font-display text-2xl font-bold uppercase tracking-wide text-[#F1F3F6]">
-                          {pillar.title}
-                        </h3>
-                        <p className="mt-2.5 text-sm leading-relaxed text-[#B6BCC7]">
-                          {pillar.description}
-                        </p>
-                      </div>
-                    </AnimatedFrameCard>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* 6. ABA DE PREÇOS COM ANIMAÇÃO PRÓPRIA (RollingPrice + Spring Pill + Moldura Dourada) */}
+        {/* 5. PLANOS COM ANIMAÇÃO PRÓPRIA (RollingPrice + Spring Pill + Destaque Dourado) */}
         <PricingSection />
 
-        {/* 7. LOCALIZAÇÃO REAL & GOOGLE MAPS INTERATIVO (#161920) */}
+        {/* 6. LOCALIZAÇÃO REAL & GOOGLE MAPS INTERATIVO (#161920) */}
         <section
           id="localizacao"
           className="scroll-mt-20 border-t border-[#282E3A] bg-[#161920] py-16 lg:scroll-mt-24 lg:py-24"
@@ -431,103 +361,101 @@ export default function App() {
 
             <div className="mt-8 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
               <motion.div
-                initial={{ opacity: 0, x: -24 }}
+                initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.5 }}
                 className="lg:col-span-5"
               >
-                <AnimatedFrameCard className="h-full">
-                  <div className="flex h-full flex-col justify-between gap-6 p-6 lg:p-8">
-                    <div className="space-y-6">
-                      <div className="inline-flex items-center gap-2 rounded-full bg-[#122417] px-3 py-1.5 text-xs font-semibold text-[#5CC470]">
-                        <SuccessIcon active size={16} color="#5CC470" />
-                        <span>Aberta todos os dias · Nova Imperatriz</span>
-                      </div>
+                <div className="flex h-full flex-col justify-between gap-6 rounded-3xl border border-[#282E3A] bg-[#0F1115] p-6 shadow-[0_18px_48px_-24px_rgba(0,0,0,0.85)] lg:p-8">
+                  <div className="space-y-6">
+                    <div className="inline-flex items-center gap-2 rounded-full bg-[#122417] px-3 py-1.5 text-xs font-semibold text-[#5CC470]">
+                      <SuccessIcon active size={16} color="#5CC470" />
+                      <span>Aberta todos os dias · Nova Imperatriz</span>
+                    </div>
 
-                      <div>
-                        <div className="flex items-start gap-3">
-                          <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#D8B768]" />
-                          <div>
-                            <p className="text-base font-semibold text-[#F1F3F6]">
-                              {APEX_CONTACT.addressLine1}
-                            </p>
-                            <p className="mt-0.5 text-sm text-[#B6BCC7]">
-                              {APEX_CONTACT.addressLine2}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="mt-4">
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={handleCopyAddress}
-                            className="text-xs"
-                          >
-                            <CopiedIcon
-                              active={copiedAddress}
-                              size={18}
-                              color={copiedAddress ? "#5CC470" : "#B6BCC7"}
-                            />
-                            <span>{copiedAddress ? "Endereço copiado" : "Copiar endereço"}</span>
-                          </Button>
+                    <div>
+                      <div className="flex items-start gap-3">
+                        <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#D8B768]" />
+                        <div>
+                          <p className="text-base font-semibold text-[#F1F3F6]">
+                            {APEX_CONTACT.addressLine1}
+                          </p>
+                          <p className="mt-0.5 text-sm text-[#B6BCC7]">
+                            {APEX_CONTACT.addressLine2}
+                          </p>
                         </div>
                       </div>
 
-                      <div className="border-t border-[#282E3A] pt-5">
-                        <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#A7B9DC]">
-                          <Clock className="h-4 w-4 text-[#6B95D6]" />
-                          <span>Horários de funcionamento</span>
-                        </div>
-                        <dl className="space-y-2 text-sm">
-                          {HOURS.map((h) => (
-                            <div key={h.days} className="flex items-center justify-between gap-3">
-                              <dt className="text-[#B6BCC7]">{h.days}</dt>
-                              <dd className="font-semibold text-[#F1F3F6] tabular-nums">{h.time}</dd>
-                            </div>
-                          ))}
-                        </dl>
+                      <div className="mt-4">
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={handleCopyAddress}
+                          className="text-xs"
+                        >
+                          <CopiedIcon
+                            active={copiedAddress}
+                            size={18}
+                            color={copiedAddress ? "#5CC470" : "#B6BCC7"}
+                          />
+                          <span>{copiedAddress ? "Endereço copiado" : "Copiar endereço"}</span>
+                        </Button>
                       </div>
                     </div>
 
-                    <div className="flex flex-col gap-3 pt-2">
-                      <LinkButton
-                        href={HERO_WHATSAPP}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        variant="primary"
-                        size="md"
-                        onClick={() => {
-                          setSendingWhatsapp(true);
-                          window.setTimeout(() => setSendingWhatsapp(false), 900);
-                        }}
-                        className="w-full"
-                      >
-                        <SendIcon active={sendingWhatsapp} size={18} color="#111214" />
-                        <span>Falar no WhatsApp</span>
-                      </LinkButton>
-
-                      <LinkButton
-                        href={APEX_CONTACT.mapsExternalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        variant="secondary"
-                        size="md"
-                        className="w-full"
-                      >
-                        <span>Abrir no Google Maps</span>
-                        <ExternalLink className="h-4 w-4 text-[#B6BCC7]" />
-                      </LinkButton>
+                    <div className="border-t border-[#282E3A] pt-5">
+                      <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#A7B9DC]">
+                        <Clock className="h-4 w-4 text-[#6B95D6]" />
+                        <span>Horários de funcionamento</span>
+                      </div>
+                      <dl className="space-y-2 text-sm">
+                        {HOURS.map((h) => (
+                          <div key={h.days} className="flex items-center justify-between gap-3">
+                            <dt className="text-[#B6BCC7]">{h.days}</dt>
+                            <dd className="font-semibold text-[#F1F3F6] tabular-nums">{h.time}</dd>
+                          </div>
+                        ))}
+                      </dl>
                     </div>
                   </div>
-                </AnimatedFrameCard>
+
+                  <div className="flex flex-col gap-3 pt-2">
+                    <LinkButton
+                      href={HERO_WHATSAPP}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="primary"
+                      size="md"
+                      onClick={() => {
+                        setSendingWhatsapp(true);
+                        window.setTimeout(() => setSendingWhatsapp(false), 900);
+                      }}
+                      className="w-full"
+                    >
+                      <SendIcon active={sendingWhatsapp} size={18} color="#111214" />
+                      <span>Falar no WhatsApp</span>
+                    </LinkButton>
+
+                    <LinkButton
+                      href={APEX_CONTACT.mapsExternalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="secondary"
+                      size="md"
+                      className="w-full"
+                    >
+                      <span>Abrir no Google Maps</span>
+                      <ExternalLink className="h-4 w-4 text-[#B6BCC7]" />
+                    </LinkButton>
+                  </div>
+                </div>
               </motion.div>
 
               {/* Google Maps Real Interativo */}
               <motion.div
-                initial={{ opacity: 0, x: 24 }}
+                initial={{ opacity: 0, x: 20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.5 }}
@@ -545,9 +473,12 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        {/* 7. SEÇÃO FINAL PARALLAX MULTICAMADA (Desktop + Android antes do rodapé) */}
+        <ClosingParallax whatsappUrl={HERO_WHATSAPP} />
       </main>
 
-      {/* 8. RODAPÉ DE SITE ATLÉTICO (#0B0D11 — limpo, sem dock de app) */}
+      {/* 8. RODAPÉ DE SITE ATLÉTICO (#0B0D11 — com logo real maior) */}
       <footer className="relative border-t border-[#282E3A] bg-[#0B0D11] pt-14 pb-12">
         <div
           className="pointer-events-none absolute top-0 left-1/2 h-[3px] w-44 -translate-x-1/2 rounded-b-full"
@@ -557,7 +488,7 @@ export default function App() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-4">
-              <ApexLogo />
+              <ApexLogo size="lg" showSubtitle />
               <p className="max-w-xs text-sm leading-relaxed text-[#8C94A2]">
                 Treinamento de força, HIIT e condicionamento em estrutura climatizada no coração da
                 Nova Imperatriz.
@@ -576,12 +507,17 @@ export default function App() {
                 </li>
                 <li>
                   <a href="#arena" className="transition-colors hover:text-[#D8B768]">
-                    Arena 3D
+                    Arena
                   </a>
                 </li>
                 <li>
                   <a href="#modalidades" className="transition-colors hover:text-[#D8B768]">
                     Modalidades
+                  </a>
+                </li>
+                <li>
+                  <a href="#experiencia" className="transition-colors hover:text-[#D8B768]">
+                    Experiência
                   </a>
                 </li>
                 <li>
@@ -616,7 +552,8 @@ export default function App() {
                 Atendimento direto
               </h3>
               <p className="mt-4 text-sm text-[#B6BCC7] tabular-nums">
-                WhatsApp: <span className="font-semibold text-[#F1F3F6]">{APEX_CONTACT.phoneDisplay}</span>
+                WhatsApp:{" "}
+                <span className="font-semibold text-[#F1F3F6]">{APEX_CONTACT.phoneDisplay}</span>
               </p>
               <div className="mt-4">
                 <LinkButton
@@ -634,7 +571,10 @@ export default function App() {
           </div>
 
           <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#282E3A] pt-6 text-xs text-[#8C94A2] sm:flex-row">
-            <p>© {new Date().getFullYear()} Apex Academia — Studio Performance. Todos os direitos reservados.</p>
+            <p>
+              © {new Date().getFullYear()} Apex Academia — Studio Performance. Todos os direitos
+              reservados.
+            </p>
             <p>Imperatriz – Maranhão</p>
           </div>
         </div>

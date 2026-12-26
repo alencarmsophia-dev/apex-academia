@@ -1,6 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, MapPin, MessageCircle } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronRight,
+  CreditCard,
+  Dumbbell,
+  Home,
+  Layers,
+  MapPin,
+  MessageCircle,
+  Sparkles,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "../../lib/utils";
 import { ApexLogo } from "./ApexLogo";
 import { LinkButton } from "./Button";
@@ -9,12 +21,20 @@ export interface NavItem {
   name: string;
   url: string;
   sectionId: string;
-  number: string;
-  hint: string;
+  group: "academia" | "visita";
+  icon: LucideIcon;
 }
 
+export const SITE_NAV_ITEMS: NavItem[] = [
+  { name: "Início", url: "#inicio", sectionId: "inicio", group: "academia", icon: Home },
+  { name: "Arena", url: "#arena", sectionId: "arena", group: "academia", icon: Layers },
+  { name: "Modalidades", url: "#modalidades", sectionId: "modalidades", group: "academia", icon: Dumbbell },
+  { name: "Experiência", url: "#experiencia", sectionId: "experiencia", group: "academia", icon: Sparkles },
+  { name: "Planos", url: "#planos", sectionId: "planos", group: "visita", icon: CreditCard },
+  { name: "Localização", url: "#localizacao", sectionId: "localizacao", group: "visita", icon: MapPin },
+];
+
 interface SiteHeaderProps {
-  items: NavItem[];
   whatsappUrl: string;
   phoneDisplay: string;
   addressShort: string;
@@ -22,21 +42,25 @@ interface SiteHeaderProps {
 }
 
 /**
- * Cabeçalho de SITE (Desktop + Smartphone):
- * - Desktop (>= 1024px): Vault #18 Tubelight Navbar com feixe dourado deslizante em mola.
- * - Mobile (< 1024px): Barra superior editorial limpa + Menu Cinético em Cascata (inspirado no #20 Sterling Gate)
- *   — 100% experiência de SITE de academia (sem barra inferior de aplicativo).
+ * Cabeçalho Editorial de SITE com Marca Centralizada & Logo Maior:
+ * - Desktop (>= 1024px): Links principais à esquerda (Vault #18 Tubelight) | LOGO + APEX centralizados | Links de visita + CTA à direita.
+ * - Mobile (< 1024px): Botão Menu à esquerda | LOGO + APEX centralizados | CTA "Agendar" à direita.
+ * - Drawer lateral hierárquico limpo (ZERO números, agrupado por "A Academia" e "Planos & Visita").
  */
 export function SiteHeader({
-  items,
   whatsappUrl,
   phoneDisplay,
   addressShort,
   className,
 }: SiteHeaderProps) {
-  const [activeTab, setActiveTab] = useState(items[0]?.name ?? "");
+  const [activeTab, setActiveTab] = useState(SITE_NAV_ITEMS[0].name);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const leftDesktopLinks = SITE_NAV_ITEMS.slice(0, 3); // Início, Arena, Modalidades
+  const rightDesktopLinks = SITE_NAV_ITEMS.slice(3);   // Experiência, Planos, Localização
+  const academiaGroup = SITE_NAV_ITEMS.filter((i) => i.group === "academia");
+  const visitaGroup = SITE_NAV_ITEMS.filter((i) => i.group === "visita");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 28);
@@ -46,9 +70,10 @@ export function SiteHeader({
   }, []);
 
   useEffect(() => {
-    const sections = items
-      .map((item) => ({ name: item.name, el: document.getElementById(item.sectionId) }))
-      .filter((s): s is { name: string; el: HTMLElement } => Boolean(s.el));
+    const sections = SITE_NAV_ITEMS.map((item) => ({
+      name: item.name,
+      el: document.getElementById(item.sectionId),
+    })).filter((s): s is { name: string; el: HTMLElement } => Boolean(s.el));
 
     if (!sections.length) return;
 
@@ -63,7 +88,7 @@ export function SiteHeader({
     updateActive();
     window.addEventListener("scroll", updateActive, { passive: true });
     return () => window.removeEventListener("scroll", updateActive);
-  }, [items]);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -80,9 +105,38 @@ export function SiteHeader({
     };
   }, [menuOpen]);
 
+  const renderDesktopLink = (item: NavItem) => {
+    const isActive = activeTab === item.name;
+    return (
+      <a
+        key={item.name}
+        href={item.url}
+        onClick={() => setActiveTab(item.name)}
+        className={cn(
+          "relative cursor-pointer rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-150",
+          isActive ? "text-[#F1F3F6]" : "text-[#B6BCC7] hover:text-[#F1F3F6]"
+        )}
+      >
+        <span className="relative z-10">{item.name}</span>
+        {isActive && (
+          <motion.div
+            layoutId="tubelight-lamp-desktop"
+            className="absolute inset-0 rounded-full bg-[#1D222C] border border-[#3C4454]/80 -z-0"
+            initial={false}
+            transition={{ type: "spring", stiffness: 320, damping: 30 }}
+          >
+            <div className="absolute -top-[3px] left-1/2 -translate-x-1/2 w-7 h-[2.5px] bg-[#D8B768] rounded-t-full">
+              <div className="absolute w-10 h-4 bg-[#D8B768]/25 rounded-full blur-md -top-1.5 -left-1.5 pointer-events-none" />
+            </div>
+          </motion.div>
+        )}
+      </a>
+    );
+  };
+
   return (
     <>
-      {/* DESKTOP HEADER (>= 1024px) — Vault #18 Tubelight Navbar */}
+      {/* DESKTOP HEADER (>= 1024px) — Logo + Nome Centralizados com Hierarquia Limpa */}
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 hidden lg:block transition-all duration-300",
@@ -95,64 +149,39 @@ export function SiteHeader({
             className={cn(
               "grid grid-cols-[1fr_auto_1fr] items-center rounded-full transition-all duration-300",
               scrolled
-                ? "bg-[#0F1115]/88 backdrop-blur-xl border border-[#282E3A] shadow-[0_14px_40px_-16px_rgba(0,0,0,0.85)] px-3 pl-5 py-2"
-                : "bg-transparent border border-transparent px-1 py-1.5"
+                ? "bg-[#0F1115]/90 backdrop-blur-xl border border-[#282E3A] shadow-[0_14px_40px_-16px_rgba(0,0,0,0.85)] px-4 py-2"
+                : "bg-[#0F1115]/45 backdrop-blur-md border border-white/[0.06] px-5 py-2.5"
             )}
           >
-            <a
-              href="#inicio"
-              onClick={() => setActiveTab(items[0]?.name ?? "")}
-              className="justify-self-start rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B768]/80"
-              aria-label="Apex Academia — Voltar ao início"
-            >
-              <ApexLogo compact={scrolled} />
-            </a>
-
-            <nav
-              aria-label="Navegação principal"
-              className="justify-self-center flex items-center gap-1 rounded-full bg-[#161920]/85 border border-[#282E3A] backdrop-blur-lg p-1 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.7)]"
-            >
-              {items.map((item) => {
-                const isActive = activeTab === item.name;
-                return (
-                  <a
-                    key={item.name}
-                    href={item.url}
-                    onClick={() => setActiveTab(item.name)}
-                    className={cn(
-                      "relative cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150",
-                      isActive ? "text-[#F1F3F6]" : "text-[#B6BCC7] hover:text-[#F1F3F6]"
-                    )}
-                  >
-                    <span className="relative z-10">{item.name}</span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="tubelight-lamp-desktop"
-                        className="absolute inset-0 rounded-full bg-[#1D222C] border border-[#3C4454]/80 -z-0"
-                        initial={false}
-                        transition={{ type: "spring", stiffness: 320, damping: 30 }}
-                      >
-                        <div className="absolute -top-[3px] left-1/2 -translate-x-1/2 w-8 h-[3px] bg-[#D8B768] rounded-t-full">
-                          <div className="absolute w-12 h-5 bg-[#D8B768]/25 rounded-full blur-md -top-2 -left-2 pointer-events-none" />
-                          <div className="absolute w-8 h-4 bg-[#D8B768]/30 rounded-full blur-sm -top-1 left-0 pointer-events-none" />
-                        </div>
-                      </motion.div>
-                    )}
-                  </a>
-                );
-              })}
+            {/* Esquerda: Links da Academia */}
+            <nav aria-label="Links principais" className="justify-self-start flex items-center gap-0.5">
+              {leftDesktopLinks.map(renderDesktopLink)}
             </nav>
 
-            <div className="justify-self-end">
+            {/* Centro: Logo Maior + Nome Centralizado */}
+            <a
+              href="#inicio"
+              onClick={() => setActiveTab(SITE_NAV_ITEMS[0].name)}
+              className="justify-self-center rounded-xl px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B768]/80"
+              aria-label="Apex Academia — Voltar ao início"
+            >
+              <ApexLogo size={scrolled ? "sm" : "md"} showSubtitle={!scrolled} />
+            </a>
+
+            {/* Direita: Links de Visita + CTA */}
+            <div className="justify-self-end flex items-center gap-2">
+              <nav aria-label="Planos e visita" className="flex items-center gap-0.5">
+                {rightDesktopLinks.map(renderDesktopLink)}
+              </nav>
               <LinkButton
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 variant="primary"
                 size="sm"
-                className="min-h-[38px] px-4 text-[13px]"
+                className="ml-1 min-h-[38px] px-4 text-[13px]"
               >
-                <span>Agendar aula</span>
+                <span>Agendar</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
               </LinkButton>
             </div>
@@ -160,180 +189,195 @@ export function SiteHeader({
         </div>
       </header>
 
-      {/* MOBILE SITE HEADER (< 1024px) — Editorial Top Bar (ZERO app bottom dock) */}
+      {/* MOBILE HEADER (< 1024px) — Botão Menu | LOGO + APEX Centralizados | CTA */}
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4 transition-all duration-300 lg:hidden",
+          "fixed inset-x-0 top-0 z-50 grid h-[68px] grid-cols-[44px_1fr_auto] items-center gap-2 px-3.5 transition-all duration-300 lg:hidden",
           scrolled || menuOpen
-            ? "border-b border-[#282E3A] bg-[#0F1115]/92 backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(0,0,0,0.8)]"
-            : "border-b border-transparent bg-gradient-to-b from-[#0F1115]/85 to-transparent"
+            ? "border-b border-[#282E3A] bg-[#0F1115]/94 backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(0,0,0,0.8)]"
+            : "border-b border-transparent bg-gradient-to-b from-[#0F1115]/88 via-[#0F1115]/50 to-transparent"
         )}
       >
+        {/* Esquerda: Botão abrir menu */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-expanded={menuOpen}
+          aria-label="Abrir menu de navegação"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E3A] bg-[#161920]/85 text-[#F1F3F6] transition-colors hover:border-[#D8B768]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B768]"
+        >
+          <span className="flex flex-col gap-[5px]" aria-hidden="true">
+            <span className="h-[2px] w-5 rounded-full bg-[#F1F3F6]" />
+            <span className="h-[2px] w-3.5 rounded-full bg-[#D8B768]" />
+            <span className="h-[2px] w-5 rounded-full bg-[#F1F3F6]" />
+          </span>
+        </button>
+
+        {/* Centro: Logo Maior + Nome Centralizados */}
         <a
           href="#inicio"
           onClick={() => {
-            setActiveTab(items[0]?.name ?? "");
+            setActiveTab(SITE_NAV_ITEMS[0].name);
             setMenuOpen(false);
           }}
           aria-label="Apex Academia — Início"
-          className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B768]/80"
+          className="justify-self-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B768]/80"
         >
-          <ApexLogo compact />
+          <ApexLogo size="sm" showSubtitle={false} />
         </a>
 
-        <div className="flex items-center gap-2">
-          <LinkButton
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="primary"
-            size="sm"
-            className="min-h-[40px] px-3.5 text-xs"
-          >
-            <span>Agendar</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </LinkButton>
-
-          {/* Botão Menu Cinético com ícone animado (Vault #19 MenuCloseIcon controlado por estado) */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Fechar menu" : "Abrir menu de navegação"}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#3C4454] bg-[#161920]/90 text-[#F1F3F6] transition-colors hover:border-[#D8B768]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B768]"
-          >
-            <svg viewBox="0 0 40 40" fill="none" className="h-6 w-6" aria-hidden="true">
-              <motion.line
-                x1="10"
-                x2="30"
-                stroke="currentColor"
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                animate={menuOpen ? { y1: 20, y2: 20, rotate: 45 } : { y1: 13, y2: 13, rotate: 0 }}
-                transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-                style={{ transformOrigin: "20px 20px" }}
-              />
-              <motion.line
-                x1="10"
-                y1="20"
-                x2="30"
-                y2="20"
-                stroke="currentColor"
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                animate={menuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
-                transition={{ duration: 0.18 }}
-                style={{ transformOrigin: "20px 20px" }}
-              />
-              <motion.line
-                x1="10"
-                x2="30"
-                stroke="currentColor"
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                animate={menuOpen ? { y1: 20, y2: 20, rotate: -45 } : { y1: 27, y2: 27, rotate: 0 }}
-                transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-                style={{ transformOrigin: "20px 20px" }}
-              />
-            </svg>
-          </button>
-        </div>
+        {/* Direita: CTA enxuto */}
+        <LinkButton
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="primary"
+          size="sm"
+          className="min-h-[38px] px-3 text-xs"
+        >
+          <span>Agendar</span>
+        </LinkButton>
       </header>
 
-      {/* MOBILE KINETIC CASCADE MENU OVERLAY (inspirado no Vault #20 Sterling Gate em 3 camadas) */}
+      {/* MOBILE HIERARCHICAL DRAWER MENU (Limpo, organizado por seções, ZERO números) */}
       <AnimatePresence>
         {menuOpen && (
-          <div className="fixed inset-0 z-40 lg:hidden">
-            {/* Camada 1: Véu Ouro Atlético */}
+          <div className="fixed inset-0 z-50 lg:hidden">
+            {/* Backdrop escurecido */}
             <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: "0%" }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0 bg-[#D8B768]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              onClick={() => setMenuOpen(false)}
+              className="absolute inset-0 bg-[#050608]/75 backdrop-blur-sm"
             />
-            {/* Camada 2: Véu Cobalto Esportivo */}
-            <motion.div
-              initial={{ x: "100%" }}
+
+            {/* Drawer lateral esquerdo limpo */}
+            <motion.aside
+              aria-label="Menu de navegação"
+              initial={{ x: "-100%" }}
               animate={{ x: "0%" }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.42, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0 bg-[#355992]"
-            />
-            {/* Camada 3: Painel Grafite Editorial */}
-            <motion.nav
-              aria-label="Menu do site"
-              initial={{ x: "100%" }}
-              animate={{ x: "0%" }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.46, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="relative flex h-full w-full flex-col justify-between bg-[#0F1115] px-6 pt-24 pb-8 overflow-y-auto"
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 36 }}
+              className="relative flex h-full w-[84%] max-w-[330px] flex-col justify-between border-r border-[#282E3A] bg-[#0F1115] shadow-[20px_0_60px_-15px_rgba(0,0,0,0.95)]"
             >
-              <div className="space-y-2">
-                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#6B95D6]">
-                  Navegar pelo site
-                </p>
-                {items.map((item, idx) => {
-                  const isActive = activeTab === item.name;
-                  return (
-                    <motion.a
-                      key={item.name}
-                      href={item.url}
-                      onClick={() => {
-                        setActiveTab(item.name);
-                        setMenuOpen(false);
-                      }}
-                      initial={{ opacity: 0, x: 24 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.32, delay: 0.14 + idx * 0.05 }}
-                      className={cn(
-                        "group flex items-center justify-between rounded-2xl border px-4 py-3.5 transition-colors",
-                        isActive
-                          ? "border-[#7D6633] bg-[#1D222C]"
-                          : "border-[#282E3A] bg-[#161920]/70 hover:border-[#3C4454]"
-                      )}
-                    >
-                      <div className="flex items-baseline gap-3.5">
-                        <span className="font-mono text-xs font-semibold text-[#D8B768]">
-                          {item.number}
-                        </span>
-                        <div>
-                          <p className="font-display text-2xl font-bold uppercase tracking-wide text-[#F1F3F6]">
-                            {item.name}
-                          </p>
-                          <p className="text-xs text-[#8C94A2]">{item.hint}</p>
-                        </div>
-                      </div>
-                      <ArrowUpRight className="h-5 w-5 text-[#D8B768] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </motion.a>
-                  );
-                })}
+              {/* Topo do drawer */}
+              <div className="flex items-center justify-between border-b border-[#282E3A] px-5 py-4">
+                <ApexLogo size="sm" showSubtitle />
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Fechar menu"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#282E3A] bg-[#161920] text-[#B6BCC7] transition-colors hover:text-[#F1F3F6]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.32, delay: 0.35 }}
-                className="mt-6 space-y-4 border-t border-[#282E3A] pt-5"
-              >
-                <div className="flex items-start gap-2.5 text-xs text-[#B6BCC7]">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D8B768]" />
-                  <span>{addressShort}</span>
+              {/* Links agrupados com hierarquia clara */}
+              <div className="flex-1 overflow-y-auto px-4 py-5 space-y-6">
+                <div>
+                  <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B95D6]">
+                    A Academia
+                  </p>
+                  <ul className="mt-2 space-y-1">
+                    {academiaGroup.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = activeTab === item.name;
+                      return (
+                        <li key={item.name}>
+                          <a
+                            href={item.url}
+                            onClick={() => {
+                              setActiveTab(item.name);
+                              setMenuOpen(false);
+                            }}
+                            className={cn(
+                              "flex min-h-[46px] items-center justify-between rounded-xl px-3 py-2.5 text-[15px] font-medium transition-colors",
+                              isActive
+                                ? "bg-[#1D222C] text-[#F1F3F6] border border-[#3C4454]/80"
+                                : "text-[#B6BCC7] hover:bg-[#161920] hover:text-[#F1F3F6]"
+                            )}
+                          >
+                            <span className="flex items-center gap-3">
+                              <Icon
+                                className={cn(
+                                  "h-4 w-4",
+                                  isActive ? "text-[#D8B768]" : "text-[#8C94A2]"
+                                )}
+                              />
+                              <span>{item.name}</span>
+                            </span>
+                            <ChevronRight className="h-4 w-4 text-[#8C94A2]" />
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
+
+                <div className="border-t border-[#282E3A] pt-5">
+                  <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D8B768]">
+                    Planos & Visita
+                  </p>
+                  <ul className="mt-2 space-y-1">
+                    {visitaGroup.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = activeTab === item.name;
+                      return (
+                        <li key={item.name}>
+                          <a
+                            href={item.url}
+                            onClick={() => {
+                              setActiveTab(item.name);
+                              setMenuOpen(false);
+                            }}
+                            className={cn(
+                              "flex min-h-[46px] items-center justify-between rounded-xl px-3 py-2.5 text-[15px] font-medium transition-colors",
+                              isActive
+                                ? "bg-[#1D222C] text-[#F1F3F6] border border-[#3C4454]/80"
+                                : "text-[#B6BCC7] hover:bg-[#161920] hover:text-[#F1F3F6]"
+                            )}
+                          >
+                            <span className="flex items-center gap-3">
+                              <Icon
+                                className={cn(
+                                  "h-4 w-4",
+                                  isActive ? "text-[#D8B768]" : "text-[#8C94A2]"
+                                )}
+                              />
+                              <span>{item.name}</span>
+                            </span>
+                            <ChevronRight className="h-4 w-4 text-[#8C94A2]" />
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+
+              {/* Rodapé do drawer com ação principal */}
+              <div className="border-t border-[#282E3A] bg-[#161920]/70 p-4 space-y-3">
+                <p className="flex items-start gap-2 text-xs leading-relaxed text-[#8C94A2]">
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D8B768]" />
+                  <span>{addressShort}</span>
+                </p>
                 <LinkButton
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   variant="primary"
-                  size="lg"
+                  size="md"
                   className="w-full"
                   onClick={() => setMenuOpen(false)}
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>WhatsApp {phoneDisplay}</span>
                 </LinkButton>
-              </motion.div>
-            </motion.nav>
+              </div>
+            </motion.aside>
           </div>
         )}
       </AnimatePresence>
