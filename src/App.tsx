@@ -1,1136 +1,665 @@
-import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import React, { useState } from "react";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
-  ArrowUpRight,
   Check,
   Clock,
-  Compass,
   CreditCard,
   Dumbbell,
-  Flame,
-  HeartPulse,
+  ExternalLink,
   Home,
-  Layers,
   MapPin,
   MessageCircle,
-  Navigation,
-  Phone,
-  Sparkles,
-  Trophy,
-  Zap,
+  ShieldCheck,
 } from "lucide-react";
-import { ApexLogo } from "./components/ui/apex-logo";
+import { TubelightHeader, type NavItem } from "./components/ui/TubelightNavbar";
+import ReadingMorphCard from "./components/ui/ReadingMorphCard";
+import { CopiedIcon, SendIcon, SuccessIcon } from "./components/ui/AnimatedStateIcons";
+import { ApexLogo } from "./components/ui/ApexLogo";
+import { Button, LinkButton } from "./components/ui/Button";
 import {
-  BellSparkIcon,
-  KineticFlameIcon,
-  PulseHeartIcon,
-  SendStateIcon,
-  SuccessStateIcon,
-} from "./components/ui/animated-state-icons";
-import { AuroraBackground } from "./components/ui/aurora-background";
-import { ContainerScroll } from "./components/ui/container-scroll-animation";
-import { ExpandableTabs, type ExpandableTabItem } from "./components/ui/expandable-tabs";
-import { GlowCard } from "./components/ui/glow-card";
-import {
-  LiquidButton,
-  LiquidGlassFilter,
-  MetalButton,
-} from "./components/ui/liquid-metal-buttons";
-import { LiquidMorphMenu, type LiquidMenuItem } from "./components/ui/liquid-morph-menu";
-import { PricingSection, type PricingTier } from "./components/ui/pricing-section";
-import { TubelightNavbar, type TubelightNavItem } from "./components/ui/tubelight-navbar";
-import { VerticalCutReveal } from "./components/ui/vertical-cut-reveal";
+  APEX_CONTACT,
+  HOURS,
+  MODALITIES,
+  PLANS,
+  STRUCTURE_PILLARS,
+  whatsappLink,
+} from "./data/apexData";
 
-const WHATSAPP_NUMBER = "5599984731371";
-const WHATSAPP_DISPLAY = "(99) 98473-1371";
-const ADDRESS_LINE = "Av. Bernardo Sayão, 1420 · Nova Imperatriz · Imperatriz – MA, 65907-000";
-const GOOGLE_MAPS_EMBED =
-  "https://maps.google.com/maps?q=Av.%20Bernardo%20Say%C3%A3o,%201420,%20Nova%20Imperatriz,%20Imperatriz%20-%20MA&t=&z=16&ie=UTF8&iwloc=&output=embed";
-const GOOGLE_MAPS_DIRECT =
-  "https://www.google.com/maps/search/?api=1&query=Av.+Bernardo+Sayao+1420+Nova+Imperatriz+Imperatriz+MA";
-
-const DESKTOP_NAV: TubelightNavItem[] = [
-  { id: "inicio", name: "Início", href: "#inicio", icon: Home },
-  { id: "estrutura", name: "Estrutura", href: "#estrutura", icon: Layers },
-  { id: "modalidades", name: "Modalidades", href: "#modalidades", icon: Flame },
-  { id: "planos", name: "Planos", href: "#planos", icon: CreditCard },
-  { id: "unidade", name: "Unidade", href: "#unidade", icon: Compass },
+const NAV_ITEMS: NavItem[] = [
+  { name: "Início", url: "#inicio", sectionId: "inicio", icon: Home },
+  { name: "Treinos", url: "#modalidades", sectionId: "modalidades", icon: Dumbbell },
+  { name: "Planos", url: "#planos", sectionId: "planos", icon: CreditCard },
+  { name: "Mapa", url: "#localizacao", sectionId: "localizacao", icon: MapPin },
 ];
 
-const MOBILE_LIQUID_ITEMS: LiquidMenuItem[] = [
-  { id: "inicio", label: "Início", href: "#inicio" },
-  { id: "estrutura", label: "Estrutura", href: "#estrutura" },
-  { id: "modalidades", label: "Modalidades", href: "#modalidades" },
-  { id: "planos", label: "Planos", href: "#planos" },
-  { id: "experimental", label: "Aula Grátis", href: "#experimental" },
-  { id: "unidade", label: "Unidade", href: "#unidade" },
-];
-
-const HERO_STATS = [
-  { value: "2.400 m²", label: "Clube climatizado", accent: "from-[#FF5A1F] to-[#FF9F1C]" },
-  { value: "+42", label: "Estações importadas", accent: "from-[#0EA5E9] to-[#38BDF8]" },
-  { value: "InBody", label: "Bioimpedância mensal", accent: "from-[#F59E0B] to-[#FBBF24]" },
-  { value: "05h30–23h", label: "Segunda a sexta", accent: "from-[#FF5A1F] to-[#38BDF8]" },
-];
-
-const MARQUEE_ITEMS = [
-  "MUSCULAÇÃO OLÍMPICA",
-  "ARENA HIIT",
-  "CARDIO & RECOVERY",
-  "BIOMECÂNICA DE PRECISÃO",
-  "AVALIAÇÃO INBODY",
-  "IMPERATRIZ – MA",
-  "ZERO TAXA DE MATRÍCULA",
-];
-
-const STRUCTURE_PILLARS = [
-  {
-    renderIcon: () => <KineticFlameIcon size={30} color="#FF5A1F" />,
-    kicker: "01 · FORÇA",
-    title: "Biomecânica Olímpica",
-    description:
-      "Equipamentos articulados de última geração e plataformas olímpicas calibradas para hipertrofia limpa e progressão real de carga.",
-    glow: "rgba(255, 90, 31, 0.24)",
-    accentTop: "from-[#FF5A1F] via-[#FF9F1C] to-transparent",
-    kickerColor: "text-[#FF8A3D]",
-  },
-  {
-    renderIcon: () => <PulseHeartIcon size={30} color="#38BDF8" />,
-    kicker: "02 · DIAGNÓSTICO",
-    title: "Bioimpedância InBody",
-    description:
-      "Leitura completa de massa magra, gordura visceral e simetria muscular para ajustar seu treino com dados reais, sem achismos.",
-    glow: "rgba(14, 165, 233, 0.24)",
-    accentTop: "from-[#0EA5E9] via-[#38BDF8] to-transparent",
-    kickerColor: "text-[#38BDF8]",
-  },
-  {
-    renderIcon: () => <SuccessStateIcon size={30} color="#FBBF24" />,
-    kicker: "03 · METABÓLICO",
-    title: "Arena HIIT & Turmas",
-    description:
-      "Piso amortecido de alta absorção, trenós, AirBikes, kettlebells e sessões coletivas de 40 minutos com acompanhamento próximo.",
-    glow: "rgba(245, 158, 11, 0.24)",
-    accentTop: "from-[#F59E0B] via-[#FBBF24] to-transparent",
-    kickerColor: "text-[#FBBF24]",
-  },
-  {
-    renderIcon: () => <BellSparkIcon size={30} color="#818CF8" />,
-    kicker: "04 · CONFORTO",
-    title: "Recovery & Acústica",
-    description:
-      "Climatização industrial silenciosa em 21 °C, iluminação cênica confortável, vestiários amplos e área de mobilidade pós-treino.",
-    glow: "rgba(129, 140, 248, 0.24)",
-    accentTop: "from-[#6366F1] via-[#818CF8] to-transparent",
-    kickerColor: "text-[#A5B4FC]",
-  },
-];
-
-const MODALITY_TABS: ExpandableTabItem[] = [
-  {
-    id: "forca",
-    label: "Força & Hipertrofia",
-    icon: Dumbbell,
-    accentGradient: "from-[#FF5A1F] to-[#FF9F1C]",
-  },
-  {
-    id: "hiit",
-    label: "Arena HIIT",
-    icon: Flame,
-    accentGradient: "from-[#F97316] to-[#EF4444]",
-  },
-  {
-    id: "cardio",
-    label: "Cardio & Recovery",
-    icon: HeartPulse,
-    accentGradient: "from-[#0EA5E9] to-[#2563EB]",
-  },
-];
-
-interface ModalityDetail {
-  id: string;
-  shortLabel: string;
-  tag: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  imageWebp: string;
-  imageJpg: string;
-  intensity: string;
-  intensityPercent: number;
-  duration: string;
-  level: string;
-  badgeColor: string;
-  barGradient: string;
-  highlights: string[];
-}
-
-const MODALITIES: Record<string, ModalityDetail> = {
-  forca: {
-    id: "forca",
-    shortLabel: "Força",
-    tag: "HIPERTROFIA & BIOMECÂNICA",
-    title: "Musculação de Alta Precisão",
-    subtitle: "Força estrutural com acompanhamento técnico presente no salão.",
-    description:
-      "Salão amplo, espaçamento confortável entre máquinas e curadoria de equipamentos com curva de resistência suave para proteger articulações e acelerar resultados.",
-    imageWebp: "/assets/img/gym-forca.webp",
-    imageJpg: "/assets/img/gym-forca.jpg",
-    intensity: "Moderada a Alta",
-    intensityPercent: 86,
-    duration: "45–70 min",
-    level: "Iniciante ao Avançado",
-    badgeColor: "border-[#FF5A1F]/40 bg-[#FF5A1F]/15 text-[#FF8A3D]",
-    barGradient: "from-[#FF5A1F] to-[#FF9F1C]",
-    highlights: [
-      "Professores especialistas em biomecânica no salão o dia inteiro",
-      "Plataformas olímpicas e gaiolas livres para treinos completos",
-      "Periodização atualizada no app APEX a cada 6 semanas",
-    ],
-  },
-  hiit: {
-    id: "hiit",
-    shortLabel: "Arena HIIT",
-    tag: "CONDICIONAMENTO METABÓLICO",
-    title: "Arena HIIT & Performance",
-    subtitle: "Alta queima calórica com técnica, ritmo e energia de equipe.",
-    description:
-      "Treinos intervalados estruturados em blocos curtos de potência, agilidade e resistência. Perfeito para destravar o metabolismo e elevar o fôlego em 40 minutos.",
-    imageWebp: "/assets/img/gym-hiit.webp",
-    imageJpg: "/assets/img/gym-hiit.jpg",
-    intensity: "Explosiva",
-    intensityPercent: 96,
-    duration: "40 min",
-    level: "Adaptável ao seu ritmo",
-    badgeColor: "border-[#F97316]/40 bg-[#F97316]/15 text-[#FDBA74]",
-    barGradient: "from-[#F97316] to-[#EF4444]",
-    highlights: [
-      "Turmas reduzidas com correção postural em tempo real",
-      "Remo indoor, AirBike, SkiErg e pista de trenó profissional",
-      "Horários de manhã, almoço e noite de segunda a sábado",
-    ],
-  },
-  cardio: {
-    id: "cardio",
-    shortLabel: "Cardio & Recovery",
-    tag: "RESISTÊNCIA & RECUPERAÇÃO",
-    title: "Cardio Inteligente & Mobilidade",
-    subtitle: "Fôlego, saúde cardiovascular e recuperação muscular acelerada.",
-    description:
-      "Esteiras de baixa absorção de impacto, bikes silenciosas e zona dedicada a alongamento, liberação miofascial e mobilidade articular.",
-    imageWebp: "/assets/img/gym-cardio.webp",
-    imageJpg: "/assets/img/gym-cardio.jpg",
-    intensity: "Leve a Moderada",
-    intensityPercent: 68,
-    duration: "30–50 min",
-    level: "Todos os níveis",
-    badgeColor: "border-[#0EA5E9]/40 bg-[#0EA5E9]/15 text-[#38BDF8]",
-    barGradient: "from-[#0EA5E9] to-[#38BDF8]",
-    highlights: [
-      "Zonas de frequência cardíaca monitoradas para queima limpa",
-      "Espaço exclusivo de mobilidade, core e liberação miofascial",
-      "Ambiente climatizado e confortável para treinar sem desgaste",
-    ],
-  },
-};
-
-const PRICING_TIERS: PricingTier[] = [
-  {
-    id: "essential",
-    name: "APEX Essential",
-    variant: "steel",
-    description: "Acesso livre ao salão de musculação olímpica e zona de cardio em todos os horários.",
-    monthlyPrice: 149,
-    annualPrice: 119,
-    features: [
-      "Acesso livre todos os dias da semana",
-      "Salão completo de musculação e zona cardio",
-      "Treino estruturado no app APEX",
-      "Vestiários amplos com armários digitais",
-    ],
-    ctaLabel: "Começar no Essential",
-    waMessage: "Olá! Quero me matricular no plano APEX Essential",
-  },
-  {
-    id: "performance",
-    name: "APEX Performance",
-    badge: "Mais Escolhido",
-    variant: "ember",
-    featured: true,
-    description: "A escolha completa para evoluir rápido com Arena HIIT, InBody e acompanhamento técnico.",
-    monthlyPrice: 199,
-    annualPrice: 159,
-    features: [
-      "Tudo do plano APEX Essential",
-      "Acesso ilimitado à Arena HIIT e turmas coletivas",
-      "1 avaliação de bioimpedância InBody por mês",
-      "Ajuste de periodização com professor a cada 4 semanas",
-      "2 convites mensais para treinar com convidados",
-    ],
-    ctaLabel: "Escolher Performance",
-    waMessage: "Olá! Quero me matricular no plano APEX Performance",
-  },
-  {
-    id: "black",
-    name: "APEX Black VIP",
-    badge: "Exclusivo",
-    variant: "gold",
-    description: "Experiência VIP com sessões individuais, recovery prioritário e relatórios quinzenais.",
-    monthlyPrice: 289,
-    annualPrice: 229,
-    features: [
-      "Tudo do plano APEX Performance",
-      "4 sessões mensais de acompanhamento individual",
-      "Acesso prioritário à área de Recovery & Mobilidade",
-      "Avaliação InBody quinzenal com comparativo completo",
-      "Convidados ilimitados aos finais de semana",
-    ],
-    ctaLabel: "Garantir Black VIP",
-    waMessage: "Olá! Quero saber mais sobre o plano APEX Black VIP",
-  },
-];
-
-const TRIAL_GOALS = [
-  "Hipertrofia e ganho de força",
-  "Emagrecimento e condicionamento",
-  "Saúde, energia e rotina ativa",
-  "Performance esportiva",
-];
-
-const TRIAL_TIMES = [
-  "Manhã (05h30 – 10h)",
-  "Almoço (11h – 14h)",
-  "Tarde (14h – 17h30)",
-  "Noite (18h – 23h)",
-];
+const HERO_WHATSAPP = whatsappLink(
+  "Olá! Quero agendar uma aula experimental gratuita na Apex Academia em Imperatriz."
+);
 
 export default function App() {
-  const [activeNav, setActiveNav] = useState("inicio");
-  const [scrolled, setScrolled] = useState(false);
-  const [activeModality, setActiveModality] = useState("forca");
-  const [selectedGoal, setSelectedGoal] = useState(TRIAL_GOALS[0]);
-  const [selectedTime, setSelectedTime] = useState(TRIAL_TIMES[3]);
-  const [sendHover, setSendHover] = useState(false);
+  const [billing, setBilling] = useState<"anual" | "mensal">("anual");
+  const [copiedAddress, setCopiedAddress] = useState(false);
+  const [sendingWhatsapp, setSendingWhatsapp] = useState(false);
 
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const ids = ["inicio", "estrutura", "modalidades", "planos", "experimental", "unidade"];
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    if (!elements.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveNav(visible[0].target.id);
-        }
-      },
-      { rootMargin: "-32% 0px -50% 0px", threshold: [0.1, 0.25, 0.5] }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  const scrollToSection = (id: string, href: string) => {
-    setActiveNav(id);
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(APEX_CONTACT.fullAddress);
+    } catch {
+      // Fallback silencioso caso o navegador bloqueie clipboard em HTTP local
     }
+    setCopiedAddress(true);
+    window.setTimeout(() => setCopiedAddress(false), 2400);
   };
 
-  const currentModality = MODALITIES[activeModality] ?? MODALITIES.forca;
-
-  const trialWaLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Olá! Quero agendar minha aula experimental gratuita na APEX Athletic Club.\n• Objetivo: ${selectedGoal}\n• Melhor horário: ${selectedTime}`
-  )}`;
-
-  const directWaLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    "Olá! Vim pelo site da APEX Athletic Club e quero conhecer os planos e agendar uma visita."
-  )}`;
+  const handleOpenModalityWhatsapp = (msg: string) => {
+    window.open(whatsappLink(msg), "_blank", "noopener,noreferrer");
+  };
 
   return (
-    <div className="min-h-screen bg-[#0B1120] text-[#F8FAFC] selection:bg-[#FF5A1F] selection:text-white">
-      {/* Global SVG Glass Filter for [05] LiquidButton */}
-      <LiquidGlassFilter />
+    <div className="min-h-screen bg-[#0F1115] text-[#F1F3F6]">
+      {/* Navegação Única — Vault #18 Tubelight Navbar (Desktop Top Pill + Mobile Bottom Dock) */}
+      <TubelightHeader items={NAV_ITEMS} whatsappUrl={HERO_WHATSAPP} />
 
-      {/* Top Scroll Progress Beam */}
-      <motion.div
-        style={{ scaleX }}
-        className="fixed inset-x-0 top-0 z-[100] h-[3px] origin-left bg-gradient-to-r from-[#FF5A1F] via-[#FF9F1C] to-[#0EA5E9]"
-      />
-
-      {/* ================= DESKTOP HEADER (Morphing Glass + Tubelight + Metal CTA) ================= */}
-      <header className="fixed inset-x-0 top-0 z-50 hidden lg:block px-6 pt-3 pointer-events-none">
-        <div
-          className={`pointer-events-auto mx-auto flex max-w-7xl items-center justify-between transition-all duration-300 ${
-            scrolled
-              ? "rounded-2xl border border-white/14 bg-[#0F172A]/85 px-6 py-2.5 backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.5)]"
-              : "rounded-2xl border border-transparent bg-transparent px-2 py-3"
-          }`}
+      <main>
+        {/* 1. HERO CINEMATOGRÁFICO (#0F1115) */}
+        <section
+          id="inicio"
+          className="relative flex min-h-[calc(100svh-0.5rem)] items-center overflow-hidden bg-[#0F1115] pt-20 pb-14 lg:pt-28 lg:pb-20"
         >
-          <a
-            href="#inicio"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToSection("inicio", "#inicio");
-            }}
-            aria-label="APEX Athletic Club - Início"
-          >
-            <ApexLogo size="md" />
-          </a>
-
-          <TubelightNavbar
-            items={DESKTOP_NAV}
-            activeId={activeNav}
-            onSelect={scrollToSection}
-          />
-
-          <MetalButton
-            href="#experimental"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToSection("experimental", "#experimental");
-            }}
-            variant="ember"
-          >
-            <span>Aula Grátis</span>
-            <ArrowUpRight className="h-4 w-4" />
-          </MetalButton>
-        </div>
-      </header>
-
-      {/* ================= MOBILE HEADER (Top Brand Bar + Bottom Liquid Morph Menu) ================= */}
-      <header className="fixed inset-x-0 top-0 z-50 lg:hidden border-b border-white/10 bg-[#0B1120]/82 backdrop-blur-xl">
-        <div className="flex h-[74px] items-center justify-between px-4">
-          <a
-            href="#inicio"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToSection("inicio", "#inicio");
-            }}
-            aria-label="APEX Athletic Club - Início"
-          >
-            <ApexLogo size="sm" />
-          </a>
-
-          <LiquidButton
-            href={directWaLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-4 py-2 text-xs font-bold"
-          >
-            <MessageCircle className="h-4 w-4 text-[#FF8A3D]" />
-            <span>WhatsApp</span>
-          </LiquidButton>
-        </div>
-      </header>
-
-      {/* [17] Native Liquid Morph Floating Menu for Mobile */}
-      <LiquidMorphMenu
-        items={MOBILE_LIQUID_ITEMS}
-        activeId={activeNav}
-        onSelect={scrollToSection}
-      />
-
-      {/* ================= HERO VIBRANTE FULL-BLEED ================= */}
-      <section
-        id="inicio"
-        className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-[84px] lg:pt-28"
-      >
-        {/* Vibrant Photographic Background + Rich Midnight & Ember Atmospheric Lighting */}
-        <div className="pointer-events-none absolute inset-0 z-0">
-          <picture>
-            <source srcSet="/assets/img/gym-hero.webp" type="image/webp" />
-            <img
-              src="/assets/img/gym-hero.jpg"
-              alt="Treino de alta performance na APEX Athletic Club"
-              className="h-full w-full object-cover object-[72%_center] lg:object-right opacity-85"
-              loading="eager"
-              fetchPriority="high"
-            />
-          </picture>
-          {/* Deep Midnight Navy-Slate Directional Gradient (zero flat dead black!) */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(95deg, rgba(11,17,32,0.96) 0%, rgba(15,23,42,0.86) 42%, rgba(15,23,42,0.45) 72%, rgba(11,17,32,0.28) 100%)",
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 55% 45% at 15% 22%, rgba(255,90,31,0.22), transparent 65%), radial-gradient(ellipse 45% 45% at 85% 75%, rgba(14,165,233,0.2), transparent 65%)",
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(11,17,32,0.5) 0%, transparent 25%, transparent 72%, #0B1120 100%)",
-            }}
-          />
-        </div>
-
-        {/* Main Hero Content */}
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-center px-5 py-10 sm:px-8 lg:py-16">
-          <div className="max-w-2xl">
-            {/* Animated Live Pill with [19] KineticFlameIcon */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#FF5A1F]/35 bg-[#0F172A]/80 px-4 py-2 backdrop-blur-xl shadow-[0_8px_24px_rgba(255,90,31,0.18)]"
-            >
-              <KineticFlameIcon size={20} color="#FF5A1F" />
-              <span className="font-mono-tech text-[11px] font-bold uppercase tracking-[0.18em] text-[#FDBA74]">
-                Imperatriz – MA · Clube de Alta Performance
-              </span>
-            </motion.div>
-
-            {/* Monumental Animated Headline */}
-            <h1 className="font-display text-[clamp(3.3rem,12.5vw,6.6rem)] font-black italic uppercase leading-[0.93] tracking-tight">
-              <VerticalCutReveal
-                lines={[
-                  { text: "SEU PRÓXIMO" },
-                  { text: "NÍVEL", accentSuffix: "COMEÇA" },
-                  { text: "AQUI.", gradient: true },
-                ]}
+          {/* Fotografia real em full-bleed */}
+          <div className="absolute inset-0">
+            <picture>
+              <source srcSet="/assets/img/gym-hero.webp" type="image/webp" />
+              <img
+                src="/assets/img/gym-hero.jpg"
+                alt="Atleta treinando força na sala principal da Apex Academia"
+                className="h-full w-full object-cover object-[72%_25%] lg:object-center"
+                loading="eager"
               />
-            </h1>
+            </picture>
+            {/* Scrim duplo carvão azulado para contraste AAA sem matar a foto */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(90deg, rgba(15,17,21,0.94) 0%, rgba(15,17,21,0.74) 48%, rgba(15,17,21,0.28) 100%)",
+              }}
+            />
+            <div
+              className="absolute inset-0 lg:hidden"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(15,17,21,0.65) 0%, rgba(15,17,21,0.45) 40%, rgba(15,17,21,0.96) 92%)",
+              }}
+            />
+            {/* Luz ambiente cobalto sutil no topo direito */}
+            <div
+              className="pointer-events-none absolute -top-24 right-0 h-[420px] w-[420px] rounded-full opacity-35 blur-3xl"
+              style={{
+                background: "radial-gradient(circle, rgba(53,89,146,0.45) 0%, transparent 70%)",
+              }}
+            />
+          </div>
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.34 }}
-              className="mt-6 max-w-lg text-base leading-relaxed text-slate-200 sm:text-lg"
-            >
-              Transforme sua energia em evolução real. Equipamentos importados,
-              Arena HIIT, acompanhamento técnico e um ambiente vibrante para você
-              superar seus limites no seu ritmo.
-            </motion.p>
-
-            {/* Dual Native Vault Buttons: [05] MetalButton + LiquidButton */}
+          <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.46 }}
-              className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center"
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="max-w-2xl"
             >
-              <MetalButton
-                href="#experimental"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection("experimental", "#experimental");
-                }}
-                variant="ember"
-                className="w-full sm:w-auto sm:min-w-[245px]"
-              >
-                <span>Experimente a APEX</span>
-                <ArrowUpRight className="h-5 w-5" />
-              </MetalButton>
-
-              <LiquidButton
-                href="#modalidades"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection("modalidades", "#modalidades");
-                }}
-                className="w-full sm:w-auto"
-              >
-                <span>Conheça as modalidades</span>
-                <ArrowRight className="h-4 w-4 text-[#38BDF8]" />
-              </LiquidButton>
-            </motion.div>
-
-            {/* Animated Trust Badge with [19] SuccessStateIcon */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              className="mt-8 flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-300"
-            >
-              <SuccessStateIcon size={22} color="#FF8A3D" />
-              <span>Todos os níveis. Um mesmo propósito: evoluir todos os dias.</span>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Vibrant Glass Metrics Strip */}
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-8 sm:px-8">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {HERO_STATS.map((stat, idx) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.5 + idx * 0.08 }}
-                whileHover={{ y: -3 }}
-                className="relative overflow-hidden rounded-2xl border border-white/12 bg-[#121B2E]/75 p-4 backdrop-blur-xl"
-              >
-                <div
-                  className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${stat.accent}`}
-                />
-                <p
-                  className={`font-display text-2xl sm:text-3xl font-black italic bg-gradient-to-r ${stat.accent} bg-clip-text text-transparent`}
-                >
-                  {stat.value}
-                </p>
-                <p className="mt-0.5 text-xs font-medium text-slate-300">{stat.label}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= VIBRANT MARQUEE RIBBON ================= */}
-      <div
-        aria-hidden="true"
-        className="overflow-hidden border-y border-white/10 bg-gradient-to-r from-[#FF5A1F] via-[#FF7A1A] to-[#FF9F1C] py-3 shadow-[0_8px_32px_rgba(255,90,31,0.28)]"
-      >
-        <div className="animate-marquee flex w-max items-center gap-10 whitespace-nowrap">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
-            <div key={idx} className="flex items-center gap-10">
-              <span className="font-display text-lg font-black italic uppercase tracking-[0.12em] text-[#0B1120]">
-                {item}
-              </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0B1120]/60" />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ================= ESTRUTURA + 3D CONTAINER SCROLL + ANIMATED GLOW CARDS ================= */}
-      <section
-        id="estrutura"
-        className="athletic-grid-bg relative px-5 py-20 sm:px-8 sm:py-28"
-      >
-        <div className="mx-auto max-w-7xl">
-          <ContainerScroll
-            titleComponent={
-              <div>
-                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/30 bg-[#0EA5E9]/10 px-4 py-1.5">
-                  <Zap className="h-3.5 w-3.5 text-[#38BDF8]" />
-                  <span className="font-mono-tech text-[11px] font-bold uppercase tracking-[0.2em] text-[#38BDF8]">
-                    Estrutura de Clube
-                  </span>
-                </div>
-                <h2 className="font-display text-4xl sm:text-6xl font-black italic uppercase leading-[0.96] text-white">
-                  Projetada para{" "}
-                  <span className="bg-gradient-to-r from-[#FF5A1F] via-[#FF9F1C] to-[#FBBF24] bg-clip-text text-transparent">
-                    performance e conforto
-                  </span>
-                </h2>
-                <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base text-slate-300">
-                  Iluminação imersiva, equipamentos importados e tecnologia de
-                  avaliação física para cada treino render muito mais.
-                </p>
-              </div>
-            }
-          >
-            <div className="relative grid grid-cols-1 lg:grid-cols-12">
-              <div className="relative h-64 sm:h-80 lg:col-span-7 lg:h-[430px]">
-                <picture>
-                  <source srcSet="/assets/img/gym-forca.webp" type="image/webp" />
-                  <img
-                    src="/assets/img/gym-forca.jpg"
-                    alt="Salão principal de musculação da APEX Athletic Club"
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                </picture>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B1120] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-[#0F172A]" />
-                <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-xl border border-white/15 bg-[#0F172A]/85 px-4 py-2.5 backdrop-blur-xl">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF5A1F] opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FF5A1F]" />
-                  </span>
-                  <div>
-                    <p className="font-mono-tech text-[10px] font-bold uppercase tracking-[0.18em] text-[#FF8A3D]">
-                      Unidade Nova Imperatriz
-                    </p>
-                    <p className="text-xs font-semibold text-white">
-                      Climatização 21 °C · Zero filas
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-between bg-[#0F172A] p-6 sm:p-8 lg:col-span-5">
-                <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#FF5A1F]/35 bg-[#FF5A1F]/15 px-3 py-1 font-mono-tech text-[10px] font-bold uppercase tracking-[0.18em] text-[#FF8A3D]">
-                    <Trophy className="h-3.5 w-3.5" />
-                    Método APEX
-                  </span>
-                  <h3 className="mt-4 font-display text-3xl sm:text-4xl font-black italic uppercase leading-tight text-white">
-                    Treino, métrica e evolução no mesmo fluxo
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                    Você entra com avaliação InBody, plano periodizado no app e
-                    professores atentos no salão para corrigir postura e ajustar
-                    cargas na hora.
-                  </p>
-                </div>
-
-                <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-5">
-                  <div className="rounded-xl border border-white/10 bg-[#162238] p-3.5">
-                    <p className="font-display text-3xl font-black italic text-[#FF8A3D]">+42</p>
-                    <p className="text-xs text-slate-300">Estações articuladas</p>
-                  </div>
-                  <div className="rounded-xl border border-white/10 bg-[#162238] p-3.5">
-                    <p className="font-display text-3xl font-black italic text-[#38BDF8]">4.9 ★</p>
-                    <p className="text-xs text-slate-300">Nota dos alunos</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </ContainerScroll>
-
-          {/* 4 Animated GlowCards with [19] Animated State Icons */}
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {STRUCTURE_PILLARS.map((pillar, idx) => (
-              <motion.div
-                key={pillar.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.45, delay: idx * 0.08 }}
-              >
-                <GlowCard
-                  className="h-full p-6"
-                  glowColor={pillar.glow}
-                  accentTop={pillar.accentTop}
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/12 bg-[#0B1120]/90 shadow-inner">
-                    {pillar.renderIcon()}
-                  </div>
-                  <p className={`mt-5 font-mono-tech text-[10px] font-bold uppercase tracking-[0.2em] ${pillar.kickerColor}`}>
-                    {pillar.kicker}
-                  </p>
-                  <h3 className="mt-1.5 font-display text-2xl font-black italic uppercase text-white">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                    {pillar.description}
-                  </p>
-                </GlowCard>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= MODALIDADES + [12] NATIVE EXPANDABLE TABS ================= */}
-      <section
-        id="modalidades"
-        className="relative border-t border-white/10 bg-[#0F172A] px-5 py-20 sm:px-8 sm:py-28"
-      >
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-xl">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#FF5A1F]/30 bg-[#FF5A1F]/10 px-3.5 py-1">
-                <Flame className="h-3.5 w-3.5 text-[#FF5A1F]" />
-                <span className="font-mono-tech text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF8A3D]">
-                  Modalidades
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#3C4454] bg-[#161920]/85 px-3.5 py-1.5 backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-[#45A557]" />
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A7B9DC]">
+                  Nova Imperatriz · Imperatriz, MA
                 </span>
               </div>
-              <h2 className="font-display text-4xl sm:text-6xl font-black italic uppercase leading-[0.96] text-white">
-                Treine com a energia que o seu{" "}
-                <span className="bg-gradient-to-r from-[#38BDF8] to-[#0EA5E9] bg-clip-text text-transparent">
-                  objetivo pede
-                </span>
-              </h2>
-            </div>
 
-            {/* True [12] Expandable Tabs */}
-            <ExpandableTabs
-              tabs={MODALITY_TABS}
-              activeId={activeModality}
-              onChange={setActiveModality}
-            />
-          </div>
+              <h1 className="font-display text-[clamp(2.85rem,6vw,5.15rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.01em] text-[#F1F3F6] text-balance">
+                Força, método e{" "}
+                <span className="text-[#D8B768]">resultado real</span> em cada treino.
+              </h1>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentModality.id}
-              initial={{ opacity: 0, y: 18, scale: 0.99 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.99 }}
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12"
-            >
-              {/* Photo Showcase */}
-              <div className="relative min-h-[290px] overflow-hidden rounded-3xl border border-white/12 bg-[#0B1120] sm:min-h-[400px] lg:col-span-7 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
-                <picture>
-                  <source srcSet={currentModality.imageWebp} type="image/webp" />
-                  <img
-                    src={currentModality.imageJpg}
-                    alt={currentModality.title}
-                    className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                    loading="lazy"
-                  />
-                </picture>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B1120] via-[#0B1120]/20 to-transparent" />
-                <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-center justify-between gap-3">
-                  <span
-                    className={`rounded-full border px-3.5 py-1.5 font-mono-tech text-[10px] font-bold uppercase tracking-[0.18em] backdrop-blur-md ${currentModality.badgeColor}`}
-                  >
-                    {currentModality.tag}
-                  </span>
-                  <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#0B1120]/80 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-                    <Clock className="h-3.5 w-3.5 text-[#38BDF8]" />
-                    <span>{currentModality.duration}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Modality Details Card */}
-              <div className="flex flex-col justify-between rounded-3xl border border-white/12 bg-[#131D33]/90 p-6 sm:p-8 backdrop-blur-xl lg:col-span-5">
-                <div>
-                  <h3 className="font-display text-3xl sm:text-4xl font-black italic uppercase leading-tight text-white">
-                    {currentModality.title}
-                  </h3>
-                  <p className="mt-2 text-sm font-semibold text-[#FF8A3D]">
-                    {currentModality.subtitle}
-                  </p>
-                  <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                    {currentModality.description}
-                  </p>
-
-                  {/* Animated Intensity Bar */}
-                  <div className="mt-6 rounded-2xl border border-white/10 bg-[#0B1120]/70 p-4">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono-tech uppercase tracking-[0.14em] text-slate-400">
-                        Intensidade: <strong className="text-white">{currentModality.intensity}</strong>
-                      </span>
-                      <span className="font-mono-tech font-bold text-[#38BDF8]">
-                        {currentModality.level}
-                      </span>
-                    </div>
-                    <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/10">
-                      <motion.div
-                        key={currentModality.id + "-bar"}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${currentModality.intensityPercent}%` }}
-                        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                        className={`h-full rounded-full bg-gradient-to-r ${currentModality.barGradient}`}
-                      />
-                    </div>
-                  </div>
-
-                  <ul className="mt-6 space-y-3">
-                    {currentModality.highlights.map((item) => (
-                      <li key={item} className="flex items-start gap-3 text-sm text-slate-200">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0EA5E9]/20 text-[#38BDF8]">
-                          <Check className="h-3.5 w-3.5 stroke-[2.6]" />
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-8">
-                  <LiquidButton
-                    href="#experimental"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection("experimental", "#experimental");
-                    }}
-                    className="w-full justify-between"
-                  >
-                    <span>Experimentar {currentModality.shortLabel}</span>
-                    <ArrowUpRight className="h-4 w-4 text-[#FF8A3D]" />
-                  </LiquidButton>
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </section>
-
-      {/* ================= PLANOS + [07] VIVID AURORA BACKGROUND ================= */}
-      <AuroraBackground id="planos" className="border-t border-white/10">
-        <section className="px-5 py-20 sm:px-8 sm:py-28">
-          <div className="mx-auto max-w-7xl">
-            <div className="mx-auto mb-12 max-w-2xl text-center">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#F59E0B]/35 bg-[#F59E0B]/12 px-4 py-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-[#FBBF24]" />
-                <span className="font-mono-tech text-[11px] font-bold uppercase tracking-[0.2em] text-[#FBBF24]">
-                  Planos Transparentes
-                </span>
-              </div>
-              <h2 className="font-display text-4xl sm:text-6xl font-black italic uppercase leading-[0.96] text-white">
-                Escolha o ritmo da sua{" "}
-                <span className="bg-gradient-to-r from-[#FF5A1F] via-[#FF9F1C] to-[#FBBF24] bg-clip-text text-transparent">
-                  evolução
-                </span>
-              </h2>
-              <p className="mt-4 text-sm sm:text-base text-slate-300">
-                Sem letras miúdas, sem taxa de adesão escondida e com liberdade total
-                para começar hoje.
+              <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-[#B6BCC7] sm:text-lg">
+                Musculação de precisão, pista de HIIT e sala de cardio climatizada na Av. Bernardo
+                Sayão — com acompanhamento técnico presente do primeiro ao último minuto.
               </p>
-            </div>
 
-            <PricingSection tiers={PRICING_TIERS} whatsappNumber={WHATSAPP_NUMBER} />
+              {/* 1 único CTA Ouro + 1 Secundário limpo */}
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <LinkButton
+                  href={HERO_WHATSAPP}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="primary"
+                  size="lg"
+                  className="w-full sm:w-auto"
+                >
+                  <span>Agendar aula experimental</span>
+                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                </LinkButton>
+
+                <LinkButton
+                  href="#planos"
+                  variant="secondary"
+                  size="lg"
+                  className="w-full sm:w-auto"
+                >
+                  <span>Conhecer planos</span>
+                </LinkButton>
+              </div>
+
+              {/* Destaques objetivos sem poluição */}
+              <div className="mt-10 grid grid-cols-1 gap-4 border-t border-[#282E3A] pt-6 sm:grid-cols-3 sm:gap-6">
+                <div>
+                  <p className="font-display text-2xl font-bold uppercase tracking-wide text-[#F1F3F6]">
+                    05h30 às 22h
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#8C94A2]">Segunda a sexta, sem fechar</p>
+                </div>
+                <div>
+                  <p className="font-display text-2xl font-bold uppercase tracking-wide text-[#F1F3F6]">
+                    3 Zonas Técnicas
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#8C94A2]">Força, pista HIIT e cardio</p>
+                </div>
+                <div>
+                  <p className="font-display text-2xl font-bold uppercase tracking-wide text-[#F1F3F6]">
+                    Aula Gratuita
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#8C94A2]">Conheça a estrutura antes</p>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </section>
-      </AuroraBackground>
 
-      {/* ================= AULA EXPERIMENTAL INTERATIVA ================= */}
-      <section
-        id="experimental"
-        className="relative border-t border-white/10 bg-[#0F172A] px-5 py-20 sm:px-8 sm:py-28"
-      >
-        <div className="mx-auto max-w-5xl">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5 }}
-            className="relative overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[#1A2540] via-[#121B2E] to-[#0B1120] p-6 sm:p-10 lg:p-12 shadow-[0_28px_80px_rgba(0,0,0,0.5)]"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#FF5A1F]/20 blur-[90px]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#0EA5E9]/20 blur-[90px]"
-            />
-
-            <div className="relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-5">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#FF5A1F]/40 bg-[#FF5A1F]/15 px-3.5 py-1.5 font-mono-tech text-[10px] font-bold uppercase tracking-[0.2em] text-[#FF8A3D]">
-                  <KineticFlameIcon size={16} color="#FF5A1F" />
-                  Convite VIP Gratuito
-                </span>
-                <h2 className="mt-4 font-display text-4xl sm:text-5xl font-black italic uppercase leading-[0.95] text-white">
-                  Sinta a energia{" "}
-                  <span className="bg-gradient-to-r from-[#FF5A1F] to-[#FF9F1C] bg-clip-text text-transparent">
-                    APEX
-                  </span>{" "}
-                  na prática
-                </h2>
-                <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                  Escolha seu objetivo e o melhor horário. Nossa equipe em
-                  Imperatriz prepara sua recepção e libera seu treino experimental
-                  gratuito.
+        {/* 2. MODALIDADES — Vault #25 Reading Morph Card (#161920) */}
+        <section
+          id="modalidades"
+          className="scroll-mt-20 border-t border-[#282E3A] bg-[#161920] py-16 lg:scroll-mt-24 lg:py-24"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6B95D6]">
+                  Programas de treinamento
                 </p>
+                <h2 className="mt-2 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-bold uppercase leading-none text-[#F1F3F6]">
+                  Escolha como você quer evoluir
+                </h2>
               </div>
-
-              <div className="space-y-6 lg:col-span-7">
-                <div>
-                  <p className="mb-3 font-mono-tech text-[11px] font-bold uppercase tracking-[0.18em] text-[#38BDF8]">
-                    01 · Qual é o seu objetivo principal?
-                  </p>
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {TRIAL_GOALS.map((goal) => {
-                      const active = selectedGoal === goal;
-                      return (
-                        <motion.button
-                          key={goal}
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => setSelectedGoal(goal)}
-                          className={`flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left text-xs sm:text-[13px] font-semibold transition-all cursor-pointer ${
-                            active
-                              ? "border-[#FF5A1F] bg-[#FF5A1F]/18 text-white shadow-[0_6px_20px_rgba(255,90,31,0.22)]"
-                              : "border-white/10 bg-[#0B1120]/70 text-slate-300 hover:border-white/25 hover:text-white"
-                          }`}
-                        >
-                          <span>{goal}</span>
-                          <span
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                              active
-                                ? "border-[#FF5A1F] bg-[#FF5A1F] text-white"
-                                : "border-white/20"
-                            }`}
-                          >
-                            {active && <Check className="h-3 w-3 stroke-[3]" />}
-                          </span>
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="mb-3 font-mono-tech text-[11px] font-bold uppercase tracking-[0.18em] text-[#38BDF8]">
-                    02 · Qual horário funciona melhor?
-                  </p>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {TRIAL_TIMES.map((time) => {
-                      const active = selectedTime === time;
-                      return (
-                        <motion.button
-                          key={time}
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => setSelectedTime(time)}
-                          className={`rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-[13px] font-semibold transition-all cursor-pointer ${
-                            active
-                              ? "border-[#0EA5E9] bg-[#0EA5E9]/20 text-white shadow-[0_6px_20px_rgba(14,165,233,0.2)]"
-                              : "border-white/10 bg-[#0B1120]/70 text-slate-300 hover:border-white/25 hover:text-white"
-                          }`}
-                        >
-                          {time}
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div
-                  onMouseEnter={() => setSendHover(true)}
-                  onMouseLeave={() => setSendHover(false)}
-                >
-                  <MetalButton
-                    href={trialWaLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="ember"
-                    className="w-full"
-                  >
-                    <SendStateIcon active={sendHover} size={18} color="#FFFFFF" />
-                    <span>Agendar minha aula gratuita no WhatsApp</span>
-                    <ArrowUpRight className="h-5 w-5" />
-                  </MetalButton>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ================= UNIDADE IMPERATRIZ (GOOGLE MAPS REAL) & FOOTER ================= */}
-      <footer
-        id="unidade"
-        className="border-t border-white/10 bg-[#080D1A] px-5 pt-20 pb-28 sm:px-8 lg:pb-12"
-      >
-        <div className="mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-            {/* Brand & Maranhão Contact Info */}
-            <div className="space-y-6 lg:col-span-5">
-              <ApexLogo size="lg" />
-              <p className="max-w-md text-sm leading-relaxed text-slate-300">
-                Performance, biomecânica de precisão e um clube completo pensado
-                para transformar o seu treino no melhor momento do dia em
-                Imperatriz – MA.
+              <p className="max-w-md text-sm leading-relaxed text-[#B6BCC7]">
+                Passe o mouse no computador ou toque em qualquer modalidade no celular para ver
+                fotos do ambiente, intensidade e agendar sua aula.
               </p>
+            </div>
 
-              <div className="space-y-4 rounded-2xl border border-white/10 bg-[#111A2E]/85 p-5 text-sm text-slate-200">
-                <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#FF5A1F]" />
-                  <span>{ADDRESS_LINE}</span>
+            {/* Grid 3 colunas com ReadingMorphCard 100% fluido */}
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {MODALITIES.map((mod) => (
+                <div key={mod.id} className="flex min-w-0 justify-center">
+                  <ReadingMorphCard
+                    title={mod.title}
+                    author={mod.subtitle}
+                    synopsis={mod.synopsis}
+                    stats={mod.stats}
+                    scenes={mod.scenes}
+                    resumeLabel={mod.ctaLabel}
+                    onResume={() => handleOpenModalityWhatsapp(mod.whatsappMessage)}
+                    width="100%"
+                    height="460px"
+                    fontHref={null}
+                    className="w-full border border-[#282E3A]"
+                  />
                 </div>
-                <div className="flex items-start gap-3">
-                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#38BDF8]" />
-                  <span>
-                    Seg a Sex: 05h30 às 23h · Sáb: 07h às 18h · Dom: 08h às 14h
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Phone className="h-5 w-5 shrink-0 text-[#FBBF24]" />
-                  <a
-                    href={directWaLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold text-white transition-colors hover:text-[#FF8A3D]"
-                  >
-                    WhatsApp {WHATSAPP_DISPLAY}
-                  </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 3. ESTRUTURA & METODOLOGIA — Faixa Cobalto Fria (#121B2B) */}
+        <section
+          id="estrutura"
+          className="scroll-mt-20 border-t border-[#282E3A] bg-[#121B2B] py-16 lg:scroll-mt-24 lg:py-24"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              {/* Coluna esquerda: texto + 3 pilares */}
+              <div className="lg:col-span-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A7B9DC]">
+                  Estrutura & Metodologia
+                </p>
+                <h2 className="mt-2 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-bold uppercase leading-none text-[#F1F3F6]">
+                  Um espaço projetado para quem leva o treino a sério
+                </h2>
+                <p className="mt-4 max-w-[56ch] text-base leading-relaxed text-[#B6BCC7]">
+                  Sem fila interminável nos aparelhos e sem improviso. Cada área da Apex foi
+                  desenhada para dar fluidez ao seu treino do aquecimento à recuperação.
+                </p>
+
+                <div className="mt-8 space-y-5">
+                  {STRUCTURE_PILLARS.map((pillar) => (
+                    <div
+                      key={pillar.code}
+                      className="rounded-2xl border border-[#282E3A] bg-[#161920]/75 p-5"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="inline-block h-[2px] w-6 bg-[#D8B768]" />
+                        <span className="font-mono text-xs font-semibold text-[#D8B768]">
+                          {pillar.code}
+                        </span>
+                        <h3 className="font-display text-xl font-bold uppercase tracking-wide text-[#F1F3F6]">
+                          {pillar.title}
+                        </h3>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-[#B6BCC7]">
+                        {pillar.description}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              <LiquidButton
-                href={GOOGLE_MAPS_DIRECT}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto"
-              >
-                <Navigation className="h-4 w-4 text-[#38BDF8]" />
-                <span>Traçar rota no Google Maps</span>
-                <ArrowUpRight className="h-4 w-4 text-[#FF8A3D]" />
-              </LiquidButton>
-            </div>
-
-            {/* REAL, ACCURATE, INTERACTIVE GOOGLE MAPS EMBED */}
-            <div className="lg:col-span-7">
-              <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#121B2E] shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#131D33] px-5 py-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="relative flex h-2.5 w-2.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+              {/* Coluna direita: composição fotográfica limpa */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+                <div className="overflow-hidden rounded-2xl border border-[#282E3A] bg-[#1D222C] sm:col-span-2">
+                  <div className="aspect-[16/10] w-full overflow-hidden">
+                    <picture>
+                      <source srcSet="/assets/img/gym-cardio.webp" type="image/webp" />
+                      <img
+                        src="/assets/img/gym-cardio.jpg"
+                        alt="Sala climatizada de bikes indoor e remos ergométricos"
+                        className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-[1.03]"
+                        loading="lazy"
+                      />
+                    </picture>
+                  </div>
+                  <div className="flex items-center justify-between px-5 py-3.5">
+                    <span className="text-sm font-medium text-[#F1F3F6]">
+                      Zona de Cardio & Performance
                     </span>
-                    <span className="font-mono-tech text-[11px] font-bold uppercase tracking-[0.16em] text-white">
-                      Google Maps · Localização Exata
+                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A7B9DC]">
+                      Climatizada
                     </span>
                   </div>
-                  <span className="text-xs font-medium text-[#38BDF8]">
-                    Estacionamento próprio no local
-                  </span>
                 </div>
 
-                <div className="relative h-[340px] sm:h-[380px] w-full">
-                  <iframe
-                    title="Mapa interativo APEX Athletic Club — Av. Bernardo Sayão, 1420, Imperatriz - MA"
-                    src={GOOGLE_MAPS_EMBED}
-                    className="h-full w-full border-0"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    allowFullScreen
-                  />
+                <div className="overflow-hidden rounded-2xl border border-[#282E3A] bg-[#1D222C]">
+                  <div className="aspect-[4/3] w-full overflow-hidden">
+                    <picture>
+                      <source srcSet="/assets/img/gym-forca.webp" type="image/webp" />
+                      <img
+                        src="/assets/img/gym-forca.jpg"
+                        alt="Halteres e anilhas da área de força"
+                        className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-[1.03]"
+                        loading="lazy"
+                      />
+                    </picture>
+                  </div>
+                  <div className="px-4 py-3">
+                    <p className="text-sm font-medium text-[#F1F3F6]">Pesos livres calibrados</p>
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-2xl border border-[#282E3A] bg-[#1D222C]">
+                  <div className="aspect-[4/3] w-full overflow-hidden">
+                    <picture>
+                      <source srcSet="/assets/img/gym-hiit.webp" type="image/webp" />
+                      <img
+                        src="/assets/img/gym-hiit.jpg"
+                        alt="Pista de condicionamento HIIT e funcional"
+                        className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-[1.03]"
+                        loading="lazy"
+                      />
+                    </picture>
+                  </div>
+                  <div className="px-4 py-3">
+                    <p className="text-sm font-medium text-[#F1F3F6]">Pista funcional completa</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+        </section>
 
-          {/* Bottom Copyright Bar */}
-          <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-xs text-slate-400 sm:flex-row">
-            <p>
-              © {new Date().getFullYear()} APEX Athletic Club · Imperatriz – MA. Todos os direitos reservados.
-            </p>
-            <div className="flex items-center gap-6">
-              <a
-                href="#inicio"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection("inicio", "#inicio");
-                }}
-                className="font-medium transition-colors hover:text-white"
+        {/* 4. PLANOS & MATRÍCULA — Faixa Quente Sutil (#191713) */}
+        <section
+          id="planos"
+          className="scroll-mt-20 border-t border-[#282E3A] bg-[#191713] py-16 lg:scroll-mt-24 lg:py-24"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#D8B768]">
+                  Planos & Matrícula
+                </p>
+                <h2 className="mt-2 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-bold uppercase leading-none text-[#F1F3F6]">
+                  Transparência do começo ao fim
+                </h2>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#B6BCC7]">
+                  Sem taxas escondidas na recepção. Escolha a recorrência ideal e comece com uma
+                  aula experimental gratuita.
+                </p>
+              </div>
+
+              {/* Toggle Mensal / Anual limpo */}
+              <div
+                role="group"
+                aria-label="Periodicidade dos planos"
+                className="inline-flex items-center rounded-full border border-[#3C4454] bg-[#161920] p-1"
               >
-                Voltar ao topo
-              </a>
-              <a
-                href={directWaLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-semibold text-[#FF8A3D] hover:underline"
-              >
-                <span>Atendimento WhatsApp</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
+                <button
+                  type="button"
+                  onClick={() => setBilling("anual")}
+                  className={`min-h-[40px] whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
+                    billing === "anual"
+                      ? "bg-[#D8B768] text-[#111214]"
+                      : "text-[#B6BCC7] hover:text-[#F1F3F6]"
+                  }`}
+                >
+                  Anual (-15%)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBilling("mensal")}
+                  className={`min-h-[40px] whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
+                    billing === "mensal"
+                      ? "bg-[#D8B768] text-[#111214]"
+                      : "text-[#B6BCC7] hover:text-[#F1F3F6]"
+                  }`}
+                >
+                  Mensal
+                </button>
+              </div>
             </div>
+
+            {/* 3 cards com alinhamento perfeito de altura e CTAs na mesma linha */}
+            <div className="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
+              {PLANS.map((plan) => {
+                const price = billing === "anual" ? plan.annualPrice : plan.monthlyPrice;
+                const isFeatured = Boolean(plan.featured);
+                return (
+                  <div
+                    key={plan.id}
+                    className={`flex h-full flex-col rounded-3xl p-6 sm:p-7 transition-colors ${
+                      isFeatured
+                        ? "border border-[#7D6633] bg-[#1D222C] shadow-[0_24px_56px_-28px_rgba(216,183,104,0.22)]"
+                        : "border border-[#282E3A] bg-[#161920]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F1F3F6]">
+                        {plan.name}
+                      </h3>
+                      {plan.badge && (
+                        <span className="shrink-0 whitespace-nowrap rounded-full border border-[#7D6633] bg-[#231E12] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#D8B768]">
+                          {plan.badge}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="mt-2 text-sm text-[#B6BCC7]">{plan.tagline}</p>
+
+                    <div className="mt-6 flex items-baseline gap-1.5 border-b border-[#282E3A] pb-6">
+                      <span className="text-sm font-medium text-[#8C94A2]">R$</span>
+                      <span className="font-display text-5xl font-extrabold leading-none text-[#F1F3F6] tabular-nums">
+                        {price}
+                      </span>
+                      <span className="text-sm text-[#8C94A2]">/mês</span>
+                    </div>
+
+                    <ul className="mt-6 flex-1 space-y-3">
+                      {plan.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2.5 text-sm text-[#B6BCC7]">
+                          <Check
+                            className={`mt-0.5 h-4 w-4 shrink-0 ${
+                              isFeatured ? "text-[#D8B768]" : "text-[#6B95D6]"
+                            }`}
+                          />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-8">
+                      <LinkButton
+                        href={whatsappLink(
+                          `${plan.whatsappMessage} (Modalidade: ${billing === "anual" ? "Anual" : "Mensal"} — R$ ${price}/mês)`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant={isFeatured ? "primary" : "cobalt"}
+                        size="lg"
+                        className="w-full"
+                      >
+                        <span>{plan.ctaLabel}</span>
+                        <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                      </LinkButton>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-[#8C94A2]">
+              <ShieldCheck className="h-4 w-4 text-[#5CC470]" />
+              <span>Matrícula rápida direto na recepção ou pelo WhatsApp oficial da unidade.</span>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. LOCALIZAÇÃO REAL & GOOGLE MAPS INTERATIVO (#161920) */}
+        <section
+          id="localizacao"
+          className="scroll-mt-20 border-t border-[#282E3A] bg-[#161920] py-16 lg:scroll-mt-24 lg:py-24"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6B95D6]">
+                Localização em Imperatriz
+              </p>
+              <h2 className="mt-2 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-bold uppercase leading-none text-[#F1F3F6]">
+                Venha conhecer a Apex de perto
+              </h2>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+              {/* Card de informações e ações */}
+              <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#282E3A] bg-[#1D222C] p-6 lg:col-span-5 lg:p-8">
+                <div className="space-y-6">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-[#122417] px-3 py-1.5 text-xs font-semibold text-[#5CC470]">
+                    <SuccessIcon active size={16} color="#5CC470" />
+                    <span>Aberta todos os dias · Nova Imperatriz</span>
+                  </div>
+
+                  <div>
+                    <div className="flex items-start gap-3">
+                      <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#D8B768]" />
+                      <div>
+                        <p className="text-base font-semibold text-[#F1F3F6]">
+                          {APEX_CONTACT.addressLine1}
+                        </p>
+                        <p className="mt-0.5 text-sm text-[#B6BCC7]">
+                          {APEX_CONTACT.addressLine2}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Botão copiar endereço com Vault #19 CopiedIcon */}
+                    <div className="mt-4">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleCopyAddress}
+                        className="text-xs"
+                      >
+                        <CopiedIcon
+                          active={copiedAddress}
+                          size={18}
+                          color={copiedAddress ? "#5CC470" : "#B6BCC7"}
+                        />
+                        <span>{copiedAddress ? "Endereço copiado" : "Copiar endereço"}</span>
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-[#282E3A] pt-5">
+                    <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#A7B9DC]">
+                      <Clock className="h-4 w-4 text-[#6B95D6]" />
+                      <span>Horários de funcionamento</span>
+                    </div>
+                    <dl className="space-y-2 text-sm">
+                      {HOURS.map((h) => (
+                        <div key={h.days} className="flex items-center justify-between gap-3">
+                          <dt className="text-[#B6BCC7]">{h.days}</dt>
+                          <dd className="font-semibold text-[#F1F3F6] tabular-nums">{h.time}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </div>
+
+                {/* CTAs do bloco de localização */}
+                <div className="flex flex-col gap-3 pt-2">
+                  <LinkButton
+                    href={HERO_WHATSAPP}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="primary"
+                    size="md"
+                    onClick={() => {
+                      setSendingWhatsapp(true);
+                      window.setTimeout(() => setSendingWhatsapp(false), 900);
+                    }}
+                    className="w-full"
+                  >
+                    <SendIcon active={sendingWhatsapp} size={18} color="#111214" />
+                    <span>Falar no WhatsApp</span>
+                  </LinkButton>
+
+                  <LinkButton
+                    href={APEX_CONTACT.mapsExternalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="secondary"
+                    size="md"
+                    className="w-full"
+                  >
+                    <span>Abrir no Google Maps</span>
+                    <ExternalLink className="h-4 w-4 text-[#B6BCC7]" />
+                  </LinkButton>
+                </div>
+              </div>
+
+              {/* Google Maps Real Interativo */}
+              <div className="relative min-h-[320px] overflow-hidden rounded-3xl border border-[#282E3A] bg-[#0F1115] lg:col-span-7 lg:min-h-[450px]">
+                <iframe
+                  title="Mapa interativo da Apex Academia — Av. Bernardo Sayão, 1420, Nova Imperatriz, Imperatriz - MA"
+                  src={APEX_CONTACT.mapsEmbedUrl}
+                  className="h-full min-h-[320px] w-full border-0 brightness-[0.9] contrast-[1.05] saturate-[0.9] transition-[filter] duration-300 hover:brightness-100 hover:saturate-100 lg:min-h-[450px]"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* 6. RODAPÉ ATLÉTICO SOB MEDIDA (#0B0D11 — zero marquee genérico, pb-28 no mobile para o Bottom Dock) */}
+      <footer className="relative border-t border-[#282E3A] bg-[#0B0D11] pt-14 pb-28 lg:pb-12">
+        {/* Detalhe atlético central 3px (Cobalto -> Ouro) */}
+        <div
+          className="pointer-events-none absolute top-0 left-1/2 h-[3px] w-40 -translate-x-1/2 rounded-b-full"
+          style={{ background: "linear-gradient(90deg, #355992 0%, #D8B768 100%)" }}
+        />
+
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-4">
+              <ApexLogo />
+              <p className="max-w-xs text-sm leading-relaxed text-[#8C94A2]">
+                Treinamento de força, HIIT e condicionamento em estrutura climatizada no coração da
+                Nova Imperatriz.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-[#F1F3F6]">
+                Navegação
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#B6BCC7]">
+                <li>
+                  <a href="#inicio" className="transition-colors hover:text-[#D8B768]">
+                    Início
+                  </a>
+                </li>
+                <li>
+                  <a href="#modalidades" className="transition-colors hover:text-[#D8B768]">
+                    Modalidades
+                  </a>
+                </li>
+                <li>
+                  <a href="#estrutura" className="transition-colors hover:text-[#D8B768]">
+                    Estrutura
+                  </a>
+                </li>
+                <li>
+                  <a href="#planos" className="transition-colors hover:text-[#D8B768]">
+                    Planos
+                  </a>
+                </li>
+                <li>
+                  <a href="#localizacao" className="transition-colors hover:text-[#D8B768]">
+                    Localização
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-[#F1F3F6]">
+                Unidade Imperatriz
+              </h3>
+              <p className="mt-4 text-sm leading-relaxed text-[#B6BCC7]">
+                {APEX_CONTACT.addressLine1}
+                <br />
+                {APEX_CONTACT.addressLine2}
+              </p>
+              <p className="mt-3 text-xs text-[#8C94A2] tabular-nums">
+                Seg–Sex: 05h30 às 22h00 · Sáb: 07h às 15h
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-[#F1F3F6]">
+                Atendimento direto
+              </h3>
+              <p className="mt-4 text-sm text-[#B6BCC7] tabular-nums">
+                WhatsApp: <span className="font-semibold text-[#F1F3F6]">{APEX_CONTACT.phoneDisplay}</span>
+              </p>
+              <div className="mt-4">
+                <LinkButton
+                  href={HERO_WHATSAPP}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="secondary"
+                  size="sm"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#5CC470]" />
+                  <span>Conversar agora</span>
+                </LinkButton>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#282E3A] pt-6 text-xs text-[#8C94A2] sm:flex-row">
+            <p>© {new Date().getFullYear()} Apex Academia — Studio Performance. Todos os direitos reservados.</p>
+            <p>Imperatriz – Maranhão</p>
           </div>
         </div>
       </footer>

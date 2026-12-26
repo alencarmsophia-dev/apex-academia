@@ -2,54 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Base cromática evoluída do Vault #24 (Ultimate Soccer Academy Theme)
+   com contraste WCAG AA/AAA verificado para Apex Academia v5 */
+:root,
+.dark {
+  --background: #0F1115;
+  --elevated: #161920;
+  --card: #1D222C;
+  --card-hover: #252B37;
+  --band-cobalt: #121B2B;
+  --band-gold: #191713;
+  --footer-bg: #0B0D11;
+
+  --foreground: #F1F3F6;
+  --secondary-foreground: #B6BCC7;
+  --muted-foreground: #8C94A2;
+
+  --border: #282E3A;
+  --border-strong: #3C4454;
+  --border-gold: #7D6633;
+
+  --primary: #355992;
+  --primary-hover: #2A497A;
+  --primary-light: #6B95D6;
+  --primary-soft: #A7B9DC;
+
+  --gold: #D8B768;
+  --gold-hover: #E7C878;
+  --gold-ink: #111214;
+
+  --green-perf: #45A557;
+  --green-text: #5CC470;
+  --green-badge: #122417;
+
+  --popover: #1D222C;
+  --sidebar: #161920;
+}
+
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    background-color: #0b1120;
-    color: #f8fafc;
-    color-scheme: dark;
-  }
-
+  html,
   body {
-    background-color: #0b1120;
-    color: #f8fafc;
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Barlow Condensed", "Inter", sans-serif;
   }
 }
 
-.font-display {
-  font-family: "Barlow Condensed", "Inter", sans-serif;
-}
-
-.font-mono-tech {
-  font-family: "JetBrains Mono", monospace;
-}
-
-.athletic-grid-bg {
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(255, 90, 31, 0.14), transparent 36%),
-    radial-gradient(circle at 86% 24%, rgba(14, 165, 233, 0.14), transparent 38%),
-    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #0b1120;
-}
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #ff5a1f, #ff9f1c);
-  border-radius: 999px;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .animate-aurora,
-  .animate-shimmer {
-    animation: none !important;
+  html {
+    scroll-behavior: auto;
   }
 }
