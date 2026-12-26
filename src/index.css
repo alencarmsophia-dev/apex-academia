@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #07080a;
+    color: #f4f5f7;
+    overflow-x: clip;
+  }
+  body {
+    overflow-x: clip;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+/* Smooth GPU-only kinetic ticker */
+@keyframes apexMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.apex-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: apexMarquee 24s linear infinite;
+  will-change: transform;
+}
+
+.apex-marquee:hover .apex-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apex-marquee-track {
+    animation: none;
+  }
+}
