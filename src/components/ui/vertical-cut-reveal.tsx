@@ -5,7 +5,7 @@ import { cn } from "../../lib/utils";
 interface VerticalCutRevealProps {
   lines: Array<{
     text: string;
-    highlight?: boolean;
+    gradient?: boolean;
     accentSuffix?: string;
   }>;
   className?: string;
@@ -15,7 +15,7 @@ interface VerticalCutRevealProps {
 export const VerticalCutReveal: React.FC<VerticalCutRevealProps> = ({
   lines,
   className,
-  stagger = 0.09,
+  stagger = 0.08,
 }) => {
   return (
     <span className={cn("block", className)}>
@@ -26,17 +26,21 @@ export const VerticalCutReveal: React.FC<VerticalCutRevealProps> = ({
             animate={{ y: "0%", opacity: 1 }}
             transition={{
               duration: 0.65,
-              delay: 0.1 + idx * stagger,
+              delay: 0.08 + idx * stagger,
               ease: [0.22, 1, 0.36, 1],
             }}
             className={cn(
               "inline-block will-change-transform",
-              line.highlight ? "text-[#D8B888]" : "text-[#F5F1E8]"
+              line.gradient
+                ? "bg-gradient-to-r from-[#FF5A1F] via-[#FF8A00] to-[#FFB020] bg-clip-text text-transparent"
+                : "text-white"
             )}
           >
             {line.text}
             {line.accentSuffix ? (
-              <span className="ml-[0.22em] text-[#D8B888]">{line.accentSuffix}</span>
+              <span className="ml-[0.2em] bg-gradient-to-r from-[#FF5A1F] via-[#FF8A00] to-[#FFB020] bg-clip-text text-transparent">
+                {line.accentSuffix}
+              </span>
             ) : null}
           </motion.span>
         </span>

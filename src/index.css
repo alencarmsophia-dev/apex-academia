@@ -5,14 +5,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #0a0a09;
-    color: #f5f1e8;
+    background-color: #0b1120;
+    color: #f8fafc;
     color-scheme: dark;
   }
 
   body {
-    background-color: #0a0a09;
-    color: #f5f1e8;
+    background-color: #0b1120;
+    color: #f8fafc;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     overflow-x: hidden;
   }
@@ -26,27 +26,30 @@
   font-family: "JetBrains Mono", monospace;
 }
 
-/* Subtle luxury scrollbar */
+.athletic-grid-bg {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(255, 90, 31, 0.14), transparent 36%),
+    radial-gradient(circle at 86% 24%, rgba(14, 165, 233, 0.14), transparent 38%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #0a0a09;
+  background: #0b1120;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: rgba(216, 184, 136, 0.28);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(216, 184, 136, 0.48);
+  background: linear-gradient(180deg, #ff5a1f, #ff9f1c);
+  border-radius: 999px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
-  .animate-aurora {
+  .animate-aurora,
+  .animate-shimmer {
     animation: none !important;
   }
 }

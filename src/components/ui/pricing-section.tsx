@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ArrowUpRight, Sparkles } from "lucide-react";
+import { Check, ArrowUpRight, Sparkles, Crown } from "lucide-react";
 import { cn } from "../../lib/utils";
-import { OriginButton } from "./origin-button";
+import { MetalButton } from "./liquid-metal-buttons";
 
 export interface PricingTier {
   id: string;
@@ -11,6 +11,7 @@ export interface PricingTier {
   description: string;
   monthlyPrice: number;
   annualPrice: number;
+  variant: "steel" | "ember" | "gold";
   featured?: boolean;
   features: string[];
   ctaLabel: string;
@@ -22,28 +23,26 @@ interface PricingSectionProps {
   whatsappNumber: string;
 }
 
-const RollingPrice: React.FC<{ value: number }> = ({ value }) => {
-  return (
-    <div className="inline-flex items-baseline gap-1">
-      <span className="font-mono-tech text-sm text-[#9E978B]">R$</span>
-      <div className="relative inline-flex h-[1.2em] overflow-hidden align-baseline font-display text-5xl sm:text-6xl font-bold leading-[1.15] tracking-tight text-[#F5F1E8]">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={value}
-            initial={{ y: 24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -24, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-block"
-          >
-            {value}
-          </motion.span>
-        </AnimatePresence>
-      </div>
-      <span className="text-xs font-medium text-[#9E978B]">/mês</span>
+const RollingPrice: React.FC<{ value: number }> = ({ value }) => (
+  <div className="inline-flex items-baseline gap-1.5">
+    <span className="font-mono-tech text-sm font-semibold text-slate-400">R$</span>
+    <div className="relative inline-flex h-[1.18em] overflow-hidden align-baseline font-display text-5xl sm:text-6xl font-black italic leading-[1.12] tracking-tight text-white">
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={value}
+          initial={{ y: 28, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: -28, opacity: 0 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="inline-block"
+        >
+          {value}
+        </motion.span>
+      </AnimatePresence>
     </div>
-  );
-};
+    <span className="text-xs font-medium text-slate-400">/mês</span>
+  </div>
+);
 
 export const PricingSection: React.FC<PricingSectionProps> = ({
   tiers,
@@ -53,26 +52,26 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 
   return (
     <div className="w-full">
-      {/* Billing Toggle */}
-      <div className="mb-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      {/* Animated Billing Switch */}
+      <div className="mb-12 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <div
           role="group"
           aria-label="Ciclo de cobrança"
-          className="inline-flex items-center rounded-lg border border-[#D8B888]/20 bg-[#12110F] p-1"
+          className="inline-flex items-center rounded-full border border-white/15 bg-[#121B2E]/90 p-1.5 backdrop-blur-xl"
         >
           <button
             type="button"
             onClick={() => setBilling("monthly")}
             className={cn(
-              "relative rounded-md px-5 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer",
-              billing === "monthly" ? "text-[#0A0A09]" : "text-[#9E978B] hover:text-[#F5F1E8]"
+              "relative rounded-full px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer",
+              billing === "monthly" ? "text-white" : "text-slate-400 hover:text-white"
             )}
           >
             {billing === "monthly" && (
               <motion.span
-                layoutId="apex-billing-pill"
-                transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                className="absolute inset-0 rounded-md bg-[#D8B888]"
+                layoutId="apex-v4-billing"
+                transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                className="absolute inset-0 rounded-full bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] shadow-[0_6px_20px_rgba(14,165,233,0.4)]"
               />
             )}
             <span className="relative z-10">Mensal</span>
@@ -82,29 +81,30 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             type="button"
             onClick={() => setBilling("annual")}
             className={cn(
-              "relative rounded-md px-5 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer",
-              billing === "annual" ? "text-[#0A0A09]" : "text-[#9E978B] hover:text-[#F5F1E8]"
+              "relative rounded-full px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer",
+              billing === "annual" ? "text-white" : "text-slate-400 hover:text-white"
             )}
           >
             {billing === "annual" && (
               <motion.span
-                layoutId="apex-billing-pill"
-                transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                className="absolute inset-0 rounded-md bg-[#D8B888]"
+                layoutId="apex-v4-billing"
+                transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                className="absolute inset-0 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#FF9F1C] shadow-[0_6px_20px_rgba(255,90,31,0.45)]"
               />
             )}
             <span className="relative z-10">Anual · -20%</span>
           </button>
         </div>
 
-        <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#D8B888]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF5A1F]/30 bg-[#FF5A1F]/12 px-3.5 py-1.5 font-mono-tech text-[11px] font-bold uppercase tracking-[0.14em] text-[#FF8A3D]">
+          <Sparkles className="h-3.5 w-3.5" />
           Zero taxa de matrícula hoje
         </span>
       </div>
 
       {/* Pricing Cards */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {tiers.map((tier) => {
+        {tiers.map((tier, idx) => {
           const price = billing === "annual" ? tier.annualPrice : tier.monthlyPrice;
           const cycleLabel = billing === "annual" ? "Plano Anual" : "Plano Mensal";
           const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
@@ -112,49 +112,73 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           )}`;
 
           return (
-            <div
+            <motion.div
               key={tier.id}
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: idx * 0.1 }}
+              whileHover={{ y: -6 }}
               className={cn(
-                "relative flex flex-col justify-between rounded-2xl border p-6 sm:p-8 transition-colors duration-300",
+                "relative flex flex-col justify-between rounded-3xl border p-6 sm:p-8 backdrop-blur-xl transition-all duration-300",
                 tier.featured
-                  ? "border-[#D8B888]/50 bg-gradient-to-b from-[#1B1813] via-[#12110F] to-[#0E0D0B] shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
-                  : "border-[#D8B888]/14 bg-[#11100E] hover:border-[#D8B888]/30"
+                  ? "border-[#FF5A1F]/60 bg-gradient-to-b from-[#1E1B2E]/95 via-[#131C31]/95 to-[#0E1628]/95 shadow-[0_24px_70px_rgba(255,90,31,0.22)]"
+                  : tier.variant === "gold"
+                  ? "border-[#F59E0B]/35 bg-[#121B2E]/85 hover:border-[#F59E0B]/60"
+                  : "border-white/12 bg-[#121B2E]/80 hover:border-[#38BDF8]/40"
               )}
             >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F1E8]">
+                  <h3 className="font-display text-3xl font-black italic uppercase tracking-wide text-white">
                     {tier.name}
                   </h3>
                   {tier.badge && (
-                    <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#D8B888]/40 bg-[#D8B888]/12 px-2.5 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D8B888]">
-                      <Sparkles className="h-3 w-3" />
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tech text-[10px] font-bold uppercase tracking-[0.14em]",
+                        tier.featured
+                          ? "bg-gradient-to-r from-[#FF5A1F] to-[#FF9F1C] text-white shadow-[0_4px_16px_rgba(255,90,31,0.45)]"
+                          : "border border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#FBBF24]"
+                      )}
+                    >
+                      {tier.variant === "gold" ? (
+                        <Crown className="h-3 w-3" />
+                      ) : (
+                        <Sparkles className="h-3 w-3" />
+                      )}
                       {tier.badge}
                     </span>
                   )}
                 </div>
 
-                <p className="mt-2.5 text-sm leading-relaxed text-[#9E978B]">
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
                   {tier.description}
                 </p>
 
-                <div className="mt-6 border-y border-white/[0.07] py-5">
+                <div className="mt-6 border-y border-white/10 py-5">
                   <RollingPrice value={price} />
-                  <p className="mt-1.5 text-xs text-[#9E978B]">
+                  <p className="mt-1.5 text-xs text-slate-400">
                     {billing === "annual"
-                      ? "Cobrança recorrente sem comprometer o limite do cartão"
+                      ? "Recorrência mensal sem comprometer o limite do cartão"
                       : "Sem fidelidade · cancele quando quiser"}
                   </p>
                 </div>
 
                 <ul className="mt-6 space-y-3">
-                  {tier.features.map((feat, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-3 text-sm text-[#DDD7CB]"
-                    >
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#D8B888]/30 bg-[#D8B888]/10 text-[#D8B888]">
-                        <Check className="h-3 w-3" />
+                  {tier.features.map((feat, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm text-slate-200">
+                      <span
+                        className={cn(
+                          "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
+                          tier.featured
+                            ? "bg-[#FF5A1F]/20 text-[#FF8A3D]"
+                            : tier.variant === "gold"
+                            ? "bg-[#F59E0B]/20 text-[#FBBF24]"
+                            : "bg-[#0EA5E9]/20 text-[#38BDF8]"
+                        )}
+                      >
+                        <Check className="h-3.5 w-3.5 stroke-[2.6]" />
                       </span>
                       <span>{feat}</span>
                     </li>
@@ -163,18 +187,18 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               </div>
 
               <div className="mt-8">
-                <OriginButton
+                <MetalButton
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  variant={tier.featured ? "primary" : "outline"}
+                  variant={tier.variant}
                   className="w-full"
                 >
                   <span>{tier.ctaLabel}</span>
                   <ArrowUpRight className="h-4 w-4" />
-                </OriginButton>
+                </MetalButton>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>
