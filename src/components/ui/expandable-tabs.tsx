@@ -1,36 +1,35 @@
-"use client";
-
 import React from "react";
 import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import type { LucideIcon } from "lucide-react";
+import { cn } from "../../lib/utils";
 
-export interface TabOption {
+export interface TabItem {
   id: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: LucideIcon;
 }
 
-/**
- * #12 ExpandableTabs — Abas animadas com indicador spring em Volt Lime
- */
-export function ExpandableTabs({
+interface ExpandableTabsProps {
+  tabs: TabItem[];
+  activeId: string;
+  onChange: (id: string) => void;
+  className?: string;
+}
+
+export const ExpandableTabs: React.FC<ExpandableTabsProps> = ({
   tabs,
   activeId,
-  onSelect,
+  onChange,
   className,
-}: {
-  tabs: TabOption[];
-  activeId: string;
-  onSelect: (id: string) => void;
-  className?: string;
-}) {
+}) => {
   return (
     <div
+      role="tablist"
+      aria-label="Modalidades APEX"
       className={cn(
-        "inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-white/[0.1] bg-[#101216] p-1.5",
+        "inline-flex w-full sm:w-auto items-center justify-between sm:justify-start gap-1.5 rounded-xl border border-[#D8B888]/18 bg-[#12110F] p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.4)]",
         className
       )}
-      role="tablist"
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;
@@ -41,24 +40,28 @@ export function ExpandableTabs({
             type="button"
             role="tab"
             aria-selected={isActive}
-            onClick={() => onSelect(tab.id)}
+            onClick={() => onChange(tab.id)}
             className={cn(
-              "relative inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer",
-              isActive ? "text-[#07080A]" : "text-[#9A9FA8] hover:text-[#F4F5F7]"
+              "relative flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 sm:px-5 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 cursor-pointer",
+              isActive
+                ? "text-[#0A0A09]"
+                : "text-[#9E978B] hover:text-[#F5F1E8]"
             )}
           >
             {isActive && (
               <motion.span
-                layoutId="apex-active-tab"
-                transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-xl bg-[#C8FF00] shadow-[0_8px_24px_-6px_rgba(200,255,0,0.5)]"
+                layoutId="apex-modality-tab-bg"
+                transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                className="absolute inset-0 rounded-lg bg-[#D8B888] shadow-[0_6px_20px_rgba(216,184,136,0.28)]"
               />
             )}
             <Icon className="relative z-10 h-4 w-4 shrink-0" />
-            <span className="relative z-10">{tab.label}</span>
+            <span className="relative z-10 font-semibold tracking-wide">
+              {tab.label}
+            </span>
           </button>
         );
       })}
     </div>
   );
-}
+};

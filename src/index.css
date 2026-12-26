@@ -5,39 +5,48 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #07080a;
-    color: #f4f5f7;
-    overflow-x: clip;
+    background-color: #0a0a09;
+    color: #f5f1e8;
+    color-scheme: dark;
   }
+
   body {
-    overflow-x: clip;
+    background-color: #0a0a09;
+    color: #f5f1e8;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
   }
 }
 
-/* Smooth GPU-only kinetic ticker */
-@keyframes apexMarquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
+.font-display {
+  font-family: "Barlow Condensed", "Inter", sans-serif;
 }
 
-.apex-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: apexMarquee 24s linear infinite;
-  will-change: transform;
+.font-mono-tech {
+  font-family: "JetBrains Mono", monospace;
 }
 
-.apex-marquee:hover .apex-marquee-track {
-  animation-play-state: paused;
+/* Subtle luxury scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a09;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(216, 184, 136, 0.28);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(216, 184, 136, 0.48);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .apex-marquee-track {
-    animation: none;
+  .animate-marquee,
+  .animate-aurora {
+    animation: none !important;
   }
 }

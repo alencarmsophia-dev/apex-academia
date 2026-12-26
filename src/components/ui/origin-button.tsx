@@ -1,158 +1,114 @@
-"use client";
+import React, { useRef, useState } from "react";
+import { cn } from "../../lib/utils";
 
-import React, { useCallback, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
-
-function getCoverDiameter(w: number, h: number, x: number, y: number) {
-  return Math.ceil(
-    2 *
-      Math.max(
-        Math.hypot(x, y),
-        Math.hypot(w - x, y),
-        Math.hypot(x, h - y),
-        Math.hypot(w - x, h - y)
-      )
-  );
-}
-
-export interface OriginButtonProps {
-  children: React.ReactNode;
-  variant?: "volt" | "carbon" | "outline";
-  size?: "md" | "lg";
+interface OriginButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   href?: string;
   target?: string;
   rel?: string;
-  onClick?: () => void;
-  className?: string;
-  type?: "button" | "submit";
-  "aria-label"?: string;
+  variant?: "primary" | "outline" | "ghost";
+  children: React.ReactNode;
 }
 
-/**
- * #27 OriginButton — Preenchimento radial a partir do ponto de toque ou cursor (120 FPS GPU)
- */
-export function OriginButton({
-  children,
-  variant = "volt",
-  size = "md",
+export const OriginButton: React.FC<OriginButtonProps> = ({
   href,
   target,
   rel,
-  onClick,
+  variant = "primary",
   className,
-  type = "button",
-  "aria-label": ariaLabel,
-}: OriginButtonProps) {
-  const elRef = useRef<HTMLElement | null>(null);
-  const [active, setActive] = useState(false);
-  const [origin, setOrigin] = useState({ x: 0, y: 0 });
-  const [cover, setCover] = useState(0);
+  children,
+  onMouseEnter,
+  onMouseLeave,
+  ...props
+}) => {
+  const ref = useRef<HTMLElement | null>(null);
+  const [coords, setCoords] = useState<{ x: number; y: number; active: boolean }>({
+    x: 50,
+    y: 50,
+    active: false,
+  });
 
-  const measureFromPointer = useCallback((e: React.PointerEvent) => {
-    const node = elRef.current;
-    if (!node) return;
-    const rect = node.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    setOrigin({ x, y });
-    setCover(getCoverDiameter(rect.width, rect.height, x, y));
-  }, []);
+  const handleEnter = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = ref.current?.getBoundingClientRect();
+    if (rect) {
+      setCoords({
+        x: ((e.clientX - rect.left) / rect.width) * 100,
+        y: ((e.clientY - rect.top) / rect.height) * 100,
+        active: true,
+      });
+    }
+    if (onMouseEnter) onMouseEnter(e as React.MouseEvent<HTMLButtonElement>);
+  };
 
-  const baseClasses = cn(
-    "relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full font-semibold tracking-wide select-none touch-manipulation transition-colors duration-300 cursor-pointer",
-    size === "lg" ? "h-12 sm:h-[52px] px-7 text-sm sm:text-[15px]" : "h-10 px-5 text-xs sm:text-sm",
-    variant === "volt" &&
-      "bg-[#C8FF00] text-[#07080A] border border-[#D8FF4D]/70 shadow-[0_12px_30px_-10px_rgba(200,255,0,0.45)]",
-    variant === "carbon" &&
-      "bg-[#14171D] text-[#F4F5F7] border border-white/15",
+  const handleLeave = (e: React.MouseEvent<HTMLElement>) => {
+    setCoords((prev) => ({ ...prev, active: false }));
+    if (onMouseLeave) onMouseLeave(e as React.MouseEvent<HTMLButtonElement>);
+  };
+
+  const baseStyles = cn(
+    "relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-[4px] font-sans font-semibold tracking-wide transition-colors duration-300 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B888]/60",
+    variant === "primary" &&
+      "bg-[#D8B888] text-[#0A0A09] px-7 py-4 text-[15px] shadow-[0_12px_36px_rgba(216,184,136,0.22)] hover:text-[#0A0A09]",
     variant === "outline" &&
-      "bg-transparent text-[#F4F5F7] border border-white/20",
-    active && variant === "volt" && "text-[#07080A]",
-    active && variant !== "volt" && "text-[#07080A] border-[#C8FF00]/60",
+      "border border-[#D8B888]/35 bg-[#12110F]/70 text-[#F5F1E8] px-6 py-3.5 text-sm hover:border-[#D8B888] hover:text-[#0A0A09]",
+    variant === "ghost" &&
+      "text-[#F5F1E8] px-2 py-2 text-sm hover:text-[#D8B888]",
     className
   );
 
-  const inkClass =
-    variant === "volt"
-      ? "bg-white/40"
-      : "bg-[#C8FF00]";
+  const rippleColor =
+    variant === "primary"
+      ? "bg-[#EFE0C6]"
+      : variant === "outline"
+      ? "bg-[#D8B888]"
+      : "bg-transparent";
 
   const content = (
     <>
-      <motion.span
-        aria-hidden="true"
-        initial={false}
-        animate={{ scale: active && cover > 0 ? 1 : 0 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className={cn(
-          "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full",
-          inkClass
-        )}
-        style={{
-          width: cover,
-          height: cover,
-          left: origin.x,
-          top: origin.y,
-        }}
-      />
-      <span className="relative z-10 inline-flex items-center justify-center gap-2">
-        {children}
-      </span>
+      {variant !== "ghost" && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-500 ease-out",
+            rippleColor
+          )}
+          style={{
+            left: `${coords.x}%`,
+            top: `${coords.y}%`,
+            width: "260%",
+            aspectRatio: "1 / 1",
+            transform: `translate(-50%, -50%) scale(${coords.active ? 1 : 0})`,
+          }}
+        />
+      )}
+      <span className="relative z-10 inline-flex items-center gap-3">{children}</span>
     </>
   );
 
-  const handlers = {
-    onPointerEnter: (e: React.PointerEvent) => {
-      if (e.pointerType === "mouse") {
-        measureFromPointer(e);
-        setActive(true);
-      }
-    },
-    onPointerLeave: () => setActive(false),
-    onPointerDown: (e: React.PointerEvent) => {
-      measureFromPointer(e);
-      setActive(true);
-    },
-    onPointerUp: () => {
-      setTimeout(() => setActive(false), 180);
-    },
-    onPointerCancel: () => setActive(false),
-  };
-
   if (href) {
     return (
-      <motion.a
-        ref={(node) => {
-          elRef.current = node;
-        }}
+      <a
+        ref={ref as React.RefObject<HTMLAnchorElement>}
         href={href}
         target={target}
         rel={rel}
-        onClick={onClick}
-        aria-label={ariaLabel}
-        whileTap={{ scale: 0.98 }}
-        className={baseClasses}
-        {...handlers}
+        onMouseEnter={handleEnter}
+        onMouseLeave={handleLeave}
+        className={baseStyles}
       >
         {content}
-      </motion.a>
+      </a>
     );
   }
 
   return (
-    <motion.button
-      ref={(node) => {
-        elRef.current = node;
-      }}
-      type={type}
-      onClick={onClick}
-      aria-label={ariaLabel}
-      whileTap={{ scale: 0.98 }}
-      className={baseClasses}
-      {...handlers}
+    <button
+      ref={ref as React.RefObject<HTMLButtonElement>}
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+      className={baseStyles}
+      {...props}
     >
       {content}
-    </motion.button>
+    </button>
   );
-}
+};

@@ -9,10 +9,28 @@ export default {
         mono: ['"JetBrains Mono"', "monospace"],
       },
       colors: {
-        carbon: "#07080A",
-        graphite: "#101216",
-        volt: "#C8FF00",
-        pulse: "#FF4D2E",
+        obsidian: "#0A0A09",
+        surface: "#11100E",
+        elevated: "#181613",
+        champagne: "#D8B888",
+        "champagne-light": "#E7CDA5",
+        "champagne-deep": "#B8935E",
+        ivory: "#F5F1E8",
+        stone: "#9E978B",
+      },
+      keyframes: {
+        aurora: {
+          "0%, 100%": { backgroundPosition: "50% 50%, 50% 50%" },
+          "50%": { backgroundPosition: "100% 50%, 0% 50%" },
+        },
+        marquee: {
+          "0%": { transform: "translateX(0%)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
+      },
+      animation: {
+        aurora: "aurora 28s ease-in-out infinite",
+        marquee: "marquee 34s linear infinite",
       },
     },
   },

@@ -1,46 +1,50 @@
-"use client";
+import React, { useRef, useState } from "react";
+import { cn } from "../../lib/utils";
 
-import React, { useRef } from "react";
-import { cn } from "@/lib/utils";
+interface GlowCardProps extends React.HTMLAttributes<HTMLDivElement> {
+  children: React.ReactNode;
+  glowColor?: string;
+}
 
-/**
- * #22 GlowCard — Spotlight Volt Lime sincronizado com o cursor no desktop, zero custo no mobile
- */
-export function GlowCard({
+export const GlowCard: React.FC<GlowCardProps> = ({
   children,
   className,
-  accent = "rgba(200, 255, 0, 0.14)",
-}: {
-  children: React.ReactNode;
-  className?: string;
-  accent?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
+  glowColor = "rgba(216, 184, 136, 0.16)",
+  ...props
+}) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ x: 0, y: 0, visible: false });
 
-  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty("--gx", `${(e.clientX - rect.left).toFixed(1)}px`);
-    ref.current.style.setProperty("--gy", `${(e.clientY - rect.top).toFixed(1)}px`);
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = cardRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setPos({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      visible: true,
+    });
   };
 
   return (
     <div
-      ref={ref}
-      onPointerMove={handleMove}
+      ref={cardRef}
+      onMouseMove={handleMove}
+      onMouseLeave={() => setPos((p) => ({ ...p, visible: false }))}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#101216] transition-colors duration-200 hover:border-[#C8FF00]/35",
+        "relative overflow-hidden rounded-xl border border-[#D8B888]/14 bg-[#12110F] transition-colors duration-300 hover:border-[#D8B888]/32",
         className
       )}
+      {...props}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 hidden lg:block"
+        className="pointer-events-none absolute -inset-px transition-opacity duration-300"
         style={{
-          background: `radial-gradient(300px circle at var(--gx, 50%) var(--gy, 50%), ${accent}, transparent 68%)`,
+          opacity: pos.visible ? 1 : 0,
+          background: `radial-gradient(380px circle at ${pos.x}px ${pos.y}px, ${glowColor}, transparent 72%)`,
         }}
       />
       <div className="relative z-10 h-full">{children}</div>
     </div>
   );
-}
+};

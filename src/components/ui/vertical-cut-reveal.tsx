@@ -1,48 +1,46 @@
-"use client";
-
 import React from "react";
 import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { cn } from "../../lib/utils";
 
 interface VerticalCutRevealProps {
-  children: string;
+  lines: Array<{
+    text: string;
+    highlight?: boolean;
+    accentSuffix?: string;
+  }>;
   className?: string;
-  wordClassName?: string;
-  delay?: number;
   stagger?: number;
 }
 
-/**
- * #26 VerticalCutReveal — Revelação palavra por palavra de dentro de máscara vertical (GPU pura)
- */
-export function VerticalCutReveal({
-  children,
+export const VerticalCutReveal: React.FC<VerticalCutRevealProps> = ({
+  lines,
   className,
-  wordClassName,
-  delay = 0.05,
-  stagger = 0.06,
-}: VerticalCutRevealProps) {
-  const words = children.split(" ");
-
+  stagger = 0.09,
+}) => {
   return (
-    <span className={cn("inline-flex flex-wrap gap-x-[0.26em]", className)}>
-      {words.map((word, idx) => (
-        <span key={`${word}-${idx}`} className="inline-block overflow-hidden pb-[0.06em] -mb-[0.06em]">
+    <span className={cn("block", className)}>
+      {lines.map((line, idx) => (
+        <span key={idx} className="block overflow-hidden py-[0.04em]">
           <motion.span
             initial={{ y: "105%", opacity: 0 }}
-            whileInView={{ y: "0%", opacity: 1 }}
-            viewport={{ once: true, amount: "some" }}
+            animate={{ y: "0%", opacity: 1 }}
             transition={{
-              duration: 0.62,
-              delay: delay + idx * stagger,
-              ease: [0.16, 1, 0.3, 1],
+              duration: 0.65,
+              delay: 0.1 + idx * stagger,
+              ease: [0.22, 1, 0.36, 1],
             }}
-            className={cn("inline-block", wordClassName)}
+            className={cn(
+              "inline-block will-change-transform",
+              line.highlight ? "text-[#D8B888]" : "text-[#F5F1E8]"
+            )}
           >
-            {word}
+            {line.text}
+            {line.accentSuffix ? (
+              <span className="ml-[0.22em] text-[#D8B888]">{line.accentSuffix}</span>
+            ) : null}
           </motion.span>
         </span>
       ))}
     </span>
   );
-}
+};

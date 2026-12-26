@@ -1,4 +1,13 @@
+# Dependencies
 node_modules/
+
+# Build output
 dist/
+dist-ssr/
+
+# Local & deploy caches
 .vercel/
+.cache/
+*.local
 *.log
+.DS_Store

@@ -1,244 +1,183 @@
-"use client";
-
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Check, Flame, ShieldCheck, Zap } from "lucide-react";
-import { GlowCard } from "@/components/ui/glow-card";
-import { OriginButton } from "@/components/ui/origin-button";
-import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal";
+import { Check, ArrowUpRight, Sparkles } from "lucide-react";
+import { cn } from "../../lib/utils";
+import { OriginButton } from "./origin-button";
 
-interface PlanItem {
+export interface PricingTier {
   id: string;
   name: string;
-  tagline: string;
-  monthly: number;
-  yearlyMonthly: number;
   badge?: string;
-  popular?: boolean;
+  description: string;
+  monthlyPrice: number;
+  annualPrice: number;
+  featured?: boolean;
   features: string[];
+  ctaLabel: string;
+  waMessage: string;
 }
 
-const PLANS: PlanItem[] = [
-  {
-    id: "start",
-    name: "APEX Start",
-    tagline: "Acesso total à sala de musculação e cardio em horário livre.",
-    monthly: 129,
-    yearlyMonthly: 99,
-    features: [
-      "Musculação olímpica e área cardio ilimitadas",
-      "Acesso de segunda a domingo sem restrição de horário",
-      "App de treinos com registro de cargas",
-      "Sem taxa de cancelamento no plano mensal",
-    ],
-  },
-  {
-    id: "performance",
-    name: "APEX Performance",
-    tagline: "Nosso plano mais completo: musculação + todas as modalidades coletivas.",
-    monthly: 179,
-    yearlyMonthly: 139,
-    badge: "Mais Escolhido",
-    popular: true,
-    features: [
-      "Tudo do plano Start incluso",
-      "Arena HIIT, Funcional, Spinning e Remo ilimitados",
-      "Avaliação física por bioimpedância a cada 60 dias",
-      "Acompanhamento de ficha personalizada por professores",
-      "2 passes livres mensais para trazer convidados",
-    ],
-  },
-  {
-    id: "black",
-    name: "APEX Black VIP",
-    tagline: "Para quem busca evolução acelerada com recovery e suporte prioritário.",
-    monthly: 269,
-    yearlyMonthly: 219,
-    features: [
-      "Tudo do plano Performance incluso",
-      "2 sessões mensais de Personal Trainer dedicadas",
-      "Acesso livre à zona de Recovery e mobilidade guiada",
-      "Armário privativo e estacionamento coberto garantido",
-      "Avaliação mensal completa + ajuste de periodização",
-    ],
-  },
-];
-
-function RollingPrice({ value }: { value: number }) {
-  return (
-    <span className="inline-flex h-[1.08em] overflow-hidden align-baseline font-display text-5xl sm:text-6xl font-black tracking-tight text-white">
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={value}
-          initial={{ y: 24, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -24, opacity: 0 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="inline-block"
-        >
-          {value}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
+interface PricingSectionProps {
+  tiers: PricingTier[];
+  whatsappNumber: string;
 }
 
-export function PricingSection({
-  onSelectPlan,
-}: {
-  onSelectPlan: (planName: string, billing: string, price: number) => void;
-}) {
-  const [yearly, setYearly] = useState(true);
-
+const RollingPrice: React.FC<{ value: number }> = ({ value }) => {
   return (
-    <section id="planos" className="relative border-t border-white/[0.08] bg-[#07080A] py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[#C8FF00]">
-            Planos & Assinaturas
-          </p>
-          <h2 className="mt-3 font-display text-4xl sm:text-6xl font-black uppercase leading-[0.98] tracking-tight text-white">
-            <VerticalCutReveal className="justify-center">
-              Invista na sua melhor versão
-            </VerticalCutReveal>
-          </h2>
-          <p className="mt-4 text-sm sm:text-base text-[#9A9FA8]">
-            Transparência total, zero letras miúdas e avaliação inicial para montar seu treino certo desde o primeiro dia.
-          </p>
-
-          {/* #25/#26 Spring Billing Switch */}
-          <div className="mt-8 flex justify-center">
-            <div className="relative inline-flex items-center rounded-full border border-white/[0.12] bg-[#101216] p-1">
-              <button
-                type="button"
-                onClick={() => setYearly(false)}
-                className={`relative z-10 h-11 rounded-full px-5 sm:px-6 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                  !yearly ? "text-[#07080A]" : "text-[#9A9FA8] hover:text-white"
-                }`}
-              >
-                {!yearly && (
-                  <motion.span
-                    layoutId="apex-billing-pill"
-                    transition={{ type: "spring", stiffness: 460, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#C8FF00] shadow-[0_8px_24px_-6px_rgba(200,255,0,0.5)]"
-                  />
-                )}
-                <span className="relative z-10">Mensal</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setYearly(true)}
-                className={`relative z-10 inline-flex h-11 items-center gap-2 rounded-full px-5 sm:px-6 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                  yearly ? "text-[#07080A]" : "text-[#9A9FA8] hover:text-white"
-                }`}
-              >
-                {yearly && (
-                  <motion.span
-                    layoutId="apex-billing-pill"
-                    transition={{ type: "spring", stiffness: 460, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#C8FF00] shadow-[0_8px_24px_-6px_rgba(200,255,0,0.5)]"
-                  />
-                )}
-                <span className="relative z-10">Anual</span>
-                <span
-                  className={`relative z-10 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${
-                    yearly
-                      ? "bg-[#07080A] text-[#C8FF00]"
-                      : "bg-[#C8FF00]/15 text-[#C8FF00]"
-                  }`}
-                >
-                  -22%
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch">
-          {PLANS.map((plan, idx) => {
-            const currentPrice = yearly ? plan.yearlyMonthly : plan.monthly;
-            const billingLabel = yearly ? "Anual" : "Mensal";
-            return (
-              <motion.div
-                key={plan.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: idx * 0.08 }}
-                className="h-full"
-              >
-                <GlowCard
-                  className={
-                    plan.popular
-                      ? "h-full border-[#C8FF00]/55 bg-gradient-to-b from-[#171C12] via-[#101216] to-[#0D0F13] shadow-[0_24px_70px_-24px_rgba(200,255,0,0.22)]"
-                      : "h-full"
-                  }
-                >
-                  <div className="flex h-full flex-col justify-between p-6 sm:p-7">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-white">
-                          {plan.name}
-                        </h3>
-                        {plan.badge && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#C8FF00] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#07080A]">
-                            <Flame className="h-3 w-3" />
-                            {plan.badge}
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-2 text-sm leading-relaxed text-[#9A9FA8]">
-                        {plan.tagline}
-                      </p>
-
-                      <div className="mt-6 flex items-baseline gap-1.5 border-b border-white/[0.08] pb-6">
-                        <span className="font-mono text-sm font-semibold text-[#9A9FA8]">R$</span>
-                        <RollingPrice value={currentPrice} />
-                        <span className="text-sm text-[#9A9FA8]">/mês</span>
-                      </div>
-
-                      <ul className="mt-6 space-y-3">
-                        {plan.features.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2.5 text-sm text-[#D4D8DF]">
-                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C8FF00]/15 text-[#C8FF00]">
-                              <Check className="h-3.5 w-3.5" />
-                            </span>
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="mt-8">
-                      <OriginButton
-                        variant={plan.popular ? "volt" : "carbon"}
-                        size="lg"
-                        className="w-full"
-                        onClick={() => onSelectPlan(plan.name, billingLabel, currentPrice)}
-                      >
-                        <span>Começar no {plan.name.replace("APEX ", "")}</span>
-                        <ArrowUpRight className="h-4 w-4" />
-                      </OriginButton>
-                    </div>
-                  </div>
-                </GlowCard>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-sm text-[#9A9FA8]">
-          <span className="inline-flex items-center gap-2">
-            <Zap className="h-4 w-4 text-[#C8FF00]" />
-            Matrícula liberada na hora
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#C8FF00]" />
-            1ª aula experimental 100% gratuita
-          </span>
-        </div>
+    <div className="inline-flex items-baseline gap-1">
+      <span className="font-mono-tech text-sm text-[#9E978B]">R$</span>
+      <div className="relative inline-flex h-[1.2em] overflow-hidden align-baseline font-display text-5xl sm:text-6xl font-bold leading-[1.15] tracking-tight text-[#F5F1E8]">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={value}
+            initial={{ y: 24, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -24, opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-block"
+          >
+            {value}
+          </motion.span>
+        </AnimatePresence>
       </div>
-    </section>
+      <span className="text-xs font-medium text-[#9E978B]">/mês</span>
+    </div>
   );
-}
+};
+
+export const PricingSection: React.FC<PricingSectionProps> = ({
+  tiers,
+  whatsappNumber,
+}) => {
+  const [billing, setBilling] = useState<"annual" | "monthly">("annual");
+
+  return (
+    <div className="w-full">
+      {/* Billing Toggle */}
+      <div className="mb-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <div
+          role="group"
+          aria-label="Ciclo de cobrança"
+          className="inline-flex items-center rounded-lg border border-[#D8B888]/20 bg-[#12110F] p-1"
+        >
+          <button
+            type="button"
+            onClick={() => setBilling("monthly")}
+            className={cn(
+              "relative rounded-md px-5 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer",
+              billing === "monthly" ? "text-[#0A0A09]" : "text-[#9E978B] hover:text-[#F5F1E8]"
+            )}
+          >
+            {billing === "monthly" && (
+              <motion.span
+                layoutId="apex-billing-pill"
+                transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                className="absolute inset-0 rounded-md bg-[#D8B888]"
+              />
+            )}
+            <span className="relative z-10">Mensal</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setBilling("annual")}
+            className={cn(
+              "relative rounded-md px-5 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer",
+              billing === "annual" ? "text-[#0A0A09]" : "text-[#9E978B] hover:text-[#F5F1E8]"
+            )}
+          >
+            {billing === "annual" && (
+              <motion.span
+                layoutId="apex-billing-pill"
+                transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                className="absolute inset-0 rounded-md bg-[#D8B888]"
+              />
+            )}
+            <span className="relative z-10">Anual · -20%</span>
+          </button>
+        </div>
+
+        <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#D8B888]">
+          Zero taxa de matrícula hoje
+        </span>
+      </div>
+
+      {/* Pricing Cards */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {tiers.map((tier) => {
+          const price = billing === "annual" ? tier.annualPrice : tier.monthlyPrice;
+          const cycleLabel = billing === "annual" ? "Plano Anual" : "Plano Mensal";
+          const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+            `${tier.waMessage} (${cycleLabel} — R$ ${price}/mês).`
+          )}`;
+
+          return (
+            <div
+              key={tier.id}
+              className={cn(
+                "relative flex flex-col justify-between rounded-2xl border p-6 sm:p-8 transition-colors duration-300",
+                tier.featured
+                  ? "border-[#D8B888]/50 bg-gradient-to-b from-[#1B1813] via-[#12110F] to-[#0E0D0B] shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
+                  : "border-[#D8B888]/14 bg-[#11100E] hover:border-[#D8B888]/30"
+              )}
+            >
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F1E8]">
+                    {tier.name}
+                  </h3>
+                  {tier.badge && (
+                    <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#D8B888]/40 bg-[#D8B888]/12 px-2.5 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D8B888]">
+                      <Sparkles className="h-3 w-3" />
+                      {tier.badge}
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-2.5 text-sm leading-relaxed text-[#9E978B]">
+                  {tier.description}
+                </p>
+
+                <div className="mt-6 border-y border-white/[0.07] py-5">
+                  <RollingPrice value={price} />
+                  <p className="mt-1.5 text-xs text-[#9E978B]">
+                    {billing === "annual"
+                      ? "Cobrança recorrente sem comprometer o limite do cartão"
+                      : "Sem fidelidade · cancele quando quiser"}
+                  </p>
+                </div>
+
+                <ul className="mt-6 space-y-3">
+                  {tier.features.map((feat, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-3 text-sm text-[#DDD7CB]"
+                    >
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#D8B888]/30 bg-[#D8B888]/10 text-[#D8B888]">
+                        <Check className="h-3 w-3" />
+                      </span>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-8">
+                <OriginButton
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant={tier.featured ? "primary" : "outline"}
+                  className="w-full"
+                >
+                  <span>{tier.ctaLabel}</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </OriginButton>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
