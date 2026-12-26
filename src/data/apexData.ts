@@ -45,9 +45,9 @@ export const MODALITIES: ModalityProgram[] = [
       { value: "Seg–Sáb", label: "Acesso", restOnly: true },
     ],
     scenes: [
-      { src: "/assets/img/gym-forca.webp", alt: "Área de pesos livres e anilhas calibradas na Apex Academia" },
-      { src: "/assets/img/gym-hero.webp", alt: "Atleta executando remada unilateral com halteres" },
-      { src: "/assets/img/gym-hiit.webp", alt: "Área funcional integrada para treinos de força" },
+      { src: "/assets/img/mod-forca.webp", alt: "Atleta preparando levantamento com barra olímpica na Apex Academia" },
+      { src: "/assets/img/arena-panoramic.webp", alt: "Vista panorâmica da arena de racks e anilhas da Apex Academia" },
+      { src: "/assets/img/mod-hiit.webp", alt: "Pista funcional integrada para treinos de potência" },
     ],
   },
   {
@@ -65,9 +65,9 @@ export const MODALITIES: ModalityProgram[] = [
       { value: "Diário", label: "Turmas", restOnly: true },
     ],
     scenes: [
-      { src: "/assets/img/gym-hiit.webp", alt: "Pista funcional com sled, corda naval e kettlebells" },
-      { src: "/assets/img/gym-forca.webp", alt: "Equipamentos de força complementar" },
-      { src: "/assets/img/gym-cardio.webp", alt: "Estação de cardio e condicionamento" },
+      { src: "/assets/img/mod-hiit.webp", alt: "Atleta empurrando trenó de potência na pista funcional da Apex" },
+      { src: "/assets/img/arena-panoramic.webp", alt: "Pista de sprint e equipamentos funcionais" },
+      { src: "/assets/img/mod-cardio.webp", alt: "Estação complementar de cardio" },
     ],
   },
   {
@@ -77,7 +77,7 @@ export const MODALITIES: ModalityProgram[] = [
     synopsis:
       "Sessões focadas em capacidade aeróbica, controle de frequência cardíaca e recuperação ativa em ambiente climatizado e silencioso.",
     ctaLabel: "Agendar",
-    whatsappMessage: "Olá! Quero agendar uma aula experimental de Cardio & Resistência na Apex Academia.",
+    whatsappMessage: "Olá! Quero agendar uma aula experimental de Cardio Pro na Apex Academia.",
     stats: [
       { value: "50 min", label: "Duração" },
       { value: "Média+", label: "Intensidade" },
@@ -85,9 +85,9 @@ export const MODALITIES: ModalityProgram[] = [
       { value: "Climat.", label: "Ambiente", restOnly: true },
     ],
     scenes: [
-      { src: "/assets/img/gym-cardio.webp", alt: "Sala de cardio com bikes de performance e remos" },
-      { src: "/assets/img/gym-hero.webp", alt: "Treino de alta performance na Apex Academia" },
-      { src: "/assets/img/gym-hiit.webp", alt: "Pista de condicionamento metabólico" },
+      { src: "/assets/img/mod-cardio.webp", alt: "Atleta treinando em bike de performance na sala climatizada" },
+      { src: "/assets/img/arena-panoramic.webp", alt: "Estrutura completa da Apex Academia em Imperatriz" },
+      { src: "/assets/img/mod-forca.webp", alt: "Área de musculação complementar" },
     ],
   },
 ];

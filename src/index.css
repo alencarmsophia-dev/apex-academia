@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* Base cromática evoluída do Vault #24 (Ultimate Soccer Academy Theme)
-   com contraste WCAG AA/AAA verificado para Apex Academia v5 */
+   com contraste WCAG AA/AAA verificado para Apex Academia v6 */
 :root,
 .dark {
   --background: #0F1115;
@@ -61,8 +61,59 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Moldura luminosa giratória GPU pura (desktop + Android 60fps) */
+@keyframes apex-beam-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.apex-animated-frame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.apex-animated-frame::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  height: 220%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 245deg,
+    rgba(107, 149, 214, 0.55) 285deg,
+    rgba(216, 183, 104, 0.92) 325deg,
+    transparent 360deg
+  );
+  animation: apex-beam-spin 7s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.apex-animated-frame-subtle::before {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 265deg,
+    rgba(107, 149, 214, 0.35) 305deg,
+    rgba(216, 183, 104, 0.58) 335deg,
+    transparent 360deg
+  );
+  animation-duration: 9.5s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .apex-animated-frame::before {
+    animation: none;
   }
 }
