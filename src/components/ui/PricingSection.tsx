@@ -114,19 +114,24 @@ export function PricingSection() {
             const cardBody = (
               <div className="flex h-full flex-col justify-between p-6 sm:p-7">
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide text-[#F1F3F6]">
-                      {plan.name}
-                    </h3>
-                    {plan.badge && (
-                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#7D6633] bg-[#231E12] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#D8B768]">
+                  <div className="mb-3 flex h-6 items-center">
+                    {plan.badge ? (
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#7D6633] bg-[#231E12] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#D8B768]">
                         <Flame className="h-3 w-3" />
                         {plan.badge}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B95D6]">
+                        {plan.id === "essencial" ? "Plano de entrada" : "Experiência completa"}
                       </span>
                     )}
                   </div>
 
-                  <p className="mt-2 text-sm leading-relaxed text-[#B6BCC7]">{plan.tagline}</p>
+                  <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide text-[#F1F3F6]">
+                    {plan.name}
+                  </h3>
+
+                  <p className="mt-2 min-h-[44px] text-sm leading-relaxed text-[#B6BCC7]">{plan.tagline}</p>
 
                   <div className="mt-6 flex items-baseline gap-1.5 border-b border-[#282E3A] pb-6">
                     <span className="font-mono text-sm font-semibold text-[#8C94A2]">R$</span>

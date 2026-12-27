@@ -73,7 +73,7 @@ export const MODALITIES: ModalityProgram[] = [
   {
     id: "cardio",
     title: "Cardio Pro",
-    subtitle: "Bikes e remos · Zona climatizada",
+    subtitle: "Bikes e remos · Climatizado",
     synopsis:
       "Sessões focadas em capacidade aeróbica, controle de frequência cardíaca e recuperação ativa em ambiente climatizado e silencioso.",
     ctaLabel: "Agendar",

@@ -57,8 +57,8 @@ export function SiteHeader({
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const leftDesktopLinks = SITE_NAV_ITEMS.slice(0, 3); // Início, Arena, Modalidades
-  const rightDesktopLinks = SITE_NAV_ITEMS.slice(3);   // Experiência, Planos, Localização
+  const leftDesktopLinks = SITE_NAV_ITEMS.slice(0, 4); // Início, Arena, Modalidades, Experiência
+  const rightDesktopLinks = SITE_NAV_ITEMS.slice(4);   // Planos, Localização
   const academiaGroup = SITE_NAV_ITEMS.filter((i) => i.group === "academia");
   const visitaGroup = SITE_NAV_ITEMS.filter((i) => i.group === "visita");
 
